@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../lib/api";
-import { GroupedList, GroupedRow } from "../components/GroupedList";
+import { Ring } from "../components/art";
 import { useDialogA11y } from "../lib/useDialogA11y";
 
 type Step = { id: string; title: string; body: string; done?: boolean; href?: string };
@@ -73,31 +73,45 @@ export default function Onboarding() {
           <h1>Get started</h1>
           <p className="lede">Yard works alone — connectors are optional.</p>
         </div>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 10 }}>
+        <Link className="btn accent" to="/">Open Overview</Link>
+      </div>
+      <div className="pl-onb-hero card">
+        <Ring
+          size={132}
+          thickness={12}
+          segments={[{ value: completed, tone: "ok", label: "done" }, { value: Math.max(0, total - completed), tone: "stale", label: "remaining" }]}
+          center={<div className="pl-ring-center"><b>{completed}</b><span>of {total}</span></div>}
+        />
+        <div>
+          <h2>{total > 0 && completed >= total ? "You are all set" : "Set up your yard"}</h2>
+          <p className="lede">{completed} of {total} steps complete.</p>
           <div className="onboarding-progress" aria-label={`${completed} of ${total} steps complete`}>
             {steps.map((s) => (
               <span key={s.id} className={`dot${s.done ? " done" : ""}`} />
             ))}
           </div>
-          <Link className="btn accent" to="/">Open Overview</Link>
         </div>
       </div>
-      <div className="settings-stack">
-        <GroupedList>
-          {steps.map((s, i) => (
-            <GroupedRow
-              key={s.id}
-              icon={s.done ? <CheckIcon /> : <>{i + 1}</>}
-              tone={s.done ? "ok" : "accent"}
-              label={s.title}
-              description={s.body}
-              clickable={!s.done}
-              onClick={!s.done ? () => setFocusedIndex(i) : undefined}
-              trailing={s.done ? <span className="pill ok">Done</span> : undefined}
-            />
-          ))}
-        </GroupedList>
-      </div>
+      <ol className="pl-steps-list">
+        {steps.map((s, i) => {
+          const inner = (
+            <>
+              <span className="pl-numeral" aria-hidden="true">{s.done ? <CheckIcon /> : i + 1}</span>
+              <span className="pl-step-body"><span className="pl-step-title">{s.title}</span><span className="pl-step-text">{s.body}</span></span>
+              {s.done ? <span className="pill ok">Done</span> : <span className="chevron" aria-hidden="true">›</span>}
+            </>
+          );
+          return (
+            <li key={s.id} style={{ animationDelay: `${i * 60}ms` }}>
+              {s.done ? (
+                <div className="pl-step done">{inner}</div>
+              ) : (
+                <button type="button" className="pl-step" onClick={() => setFocusedIndex(i)}>{inner}</button>
+              )}
+            </li>
+          );
+        })}
+      </ol>
       {focused && focusedIndex !== null && (
         <StepPanel step={focused} index={focusedIndex} onClose={() => setFocusedIndex(null)} />
       )}

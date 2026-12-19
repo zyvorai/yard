@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useEffect, useState } from "react";
-import { api, Site } from "../lib/api";
+import { api, Asset, Site } from "../lib/api";
+import { EmptyState } from "../components/art";
 import LocationPicker from "../components/LocationPicker";
 
 const KINDS = ["factory", "warehouse", "office", "customer", "site"];
@@ -16,9 +17,15 @@ export default function Sites() {
   const [err, setErr] = useState("");
   const [form, setForm] = useState(empty);
   const [pickOpen, setPickOpen] = useState(false);
+  const [assets, setAssets] = useState<Asset[]>([]);
 
   async function load() {
     setRows(await api<Site[]>("/api/v1/sites"));
+    try {
+      setAssets(await api<Asset[]>("/api/v1/assets"));
+    } catch {
+      setAssets([]);
+    }
   }
   useEffect(() => { load(); }, []);
 
@@ -134,23 +141,43 @@ export default function Sites() {
           </div>
         </form>
       )}
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))" }}>
-        {rows.map((s) => (
-          <div className="card" key={s.id}>
-            <h2>{s.kind}</h2>
-            <div className="card-title">{s.name}</div>
-            <p className="lede">{s.address || "No address"}</p>
-            {(s.latitude != null && s.longitude != null) && (
-              <p className="lede">{s.latitude.toFixed(4)}, {s.longitude.toFixed(4)}</p>
-            )}
-            <div className="row-actions" style={{ marginTop: 10 }}>
-              <button type="button" className="btn small ghost" onClick={() => startEdit(s)}>Edit</button>
-              <button type="button" className="btn small ghost" onClick={() => remove(s)}>Delete</button>
-            </div>
-          </div>
-        ))}
-        {!rows.length && <p className="empty">No sites yet. Add the first location.</p>}
+      <div className="pp-grid">
+        {rows.map((s, idx) => {
+          const mine = assets.filter((a) => a.site_id === s.id);
+          const attn = mine.filter((a) => a.health === "critical" || a.health === "degraded" || a.health === "stale").length;
+          return (
+            <article className="pp-card" key={s.id} style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}>
+              <div className={`pp-card-head pp-hue-${idx % 5}`} aria-hidden="true">
+                <span className="pp-card-ico">{s.name.slice(0, 1).toUpperCase()}</span>
+                <span className="pp-card-grid" />
+              </div>
+              <div className="pp-card-body">
+                <p className="kicker">{s.kind}</p>
+                <h2 className="pp-card-title">{s.name}</h2>
+                <p className="lede">{s.address || "No address"}</p>
+                {(s.latitude != null && s.longitude != null) && (
+                  <p className="lede pp-mono">{s.latitude.toFixed(4)}, {s.longitude.toFixed(4)}</p>
+                )}
+                <div className="pp-card-stats">
+                  <span className="pp-chip pp-chip-accent"><b>{mine.length}</b> {mine.length === 1 ? "asset" : "assets"}</span>
+                  {attn > 0 && <span className="pp-chip pp-chip-warn"><i aria-hidden="true" /><b>{attn}</b> need attention</span>}
+                </div>
+                <div className="row-actions" style={{ marginTop: 12 }}>
+                  <button type="button" className="btn small ghost" onClick={() => startEdit(s)}>Edit</button>
+                  <button type="button" className="btn small ghost" onClick={() => remove(s)}>Delete</button>
+                </div>
+              </div>
+            </article>
+          );
+        })}
       </div>
+      {!rows.length && (
+        <div className="card">
+          <EmptyState kind="sites" title="No sites yet" action={<button type="button" className="btn accent" onClick={() => { setOpen(true); setEditId(null); setForm(empty); }}>Add the first site</button>}>
+            Sites are the factories, warehouses and offices your assets live in.
+          </EmptyState>
+        </div>
+      )}
     </>
   );
 }

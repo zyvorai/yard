@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { api, Observation, Telemetry } from "../lib/api";
 import { fmt } from "../components/Shell";
 import { useYardStream } from "../lib/stream";
+import { EmptyState, Ring } from "../components/art";
+import { AreaChart, StatTile } from "../components/charts";
 
 const RANGE_PRESETS: { label: string; hours: number }[] = [
   { label: "1h", hours: 1 },
@@ -38,6 +40,8 @@ export default function TelemetryPage() {
     return [...m.entries()];
   }, [rows]);
 
+  const fresh = useMemo(() => rows.filter((r) => r.fresh).length, [rows]);
+
   const assets = useMemo(() => {
     const m = new Map<string, string>();
     for (const r of rows) m.set(r.asset_id, r.asset_name);
@@ -52,21 +56,38 @@ export default function TelemetryPage() {
           <p className="lede">Measurements, freshness, and quality. Stale points never look healthy.</p>
         </div>
       </div>
+      {rows.length > 0 && (
+        <div className="pc-strip">
+          <StatTile label="Signals" value={rows.length} sub={`${grouped.length} asset${grouped.length === 1 ? "" : "s"} reporting`} tone="accent" />
+          <StatTile label="Fresh" value={fresh} sub="reporting on time" tone="ok" />
+          <StatTile label="Stale" value={rows.length - fresh} sub={rows.length - fresh ? "quiet, not healthy" : "none quiet"} tone={rows.length - fresh ? "warn" : "stale"} />
+          <div className="stat-card" style={{ ["--tone" as string]: "var(--ok)" }}>
+            <div className="stat-top"><span>Freshness</span></div>
+            <div className="pc-center">
+              <Ring size={92} thickness={11} segments={[{ value: fresh, tone: "ok", label: "fresh" }, { value: rows.length - fresh, tone: "warn", label: "stale" }]} center={<strong>{Math.round((fresh / rows.length) * 100)}%</strong>} />
+            </div>
+          </div>
+        </div>
+      )}
       {grouped.map(([name, pts]) => (
-        <div className="card" key={name} style={{ marginBottom: 12 }}>
-          <h2>{name}</h2>
-          <div className="signal-grid">
+        <div className="pc-surface" key={name}>
+          <div className="pc-head"><h2>{name}</h2></div>
+          <div className="pc-signals">
             {pts.map((p, i) => (
-              <div className="signal-chip" key={i} title={`${p.capability} · ${fmt(p.observed_at)}`}>
-                <span className="signal-name">{p.capability}</span>
-                <span className="signal-value">{showValue(p)}</span>
+              <div className={`pc-signal ${p.fresh ? "" : "stale"}`} key={i} title={`${p.capability} · ${fmt(p.observed_at)}`}>
+                <span className="n">{p.capability}</span>
+                <span className="v">{showValue(p)}</span>
+                <span className="s">{p.fresh ? "fresh" : "stale"} · {p.quality}</span>
               </div>
             ))}
           </div>
         </div>
       ))}
+      {!rows.length && (
+        <EmptyState kind="telemetry" title="No observations yet">Telemetry appears here as soon as assets report. Run the simulator to see it fill in.</EmptyState>
+      )}
       <HistoryDashboard assets={assets} rows={rows} />
-      <div className="card table-wrap">
+      {rows.length > 0 && <div className="card table-wrap">
         <table>
           <thead><tr><th>Asset</th><th>Signal</th><th>Value</th><th>Quality</th><th>Fresh</th><th>Observed</th><th>Source</th></tr></thead>
           <tbody>
@@ -83,8 +104,7 @@ export default function TelemetryPage() {
             ))}
           </tbody>
         </table>
-        {!rows.length && <p className="empty">No observations yet. Run the simulator.</p>}
-      </div>
+      </div>}
     </>
   );
 }
@@ -120,11 +140,10 @@ function HistoryDashboard({ assets, rows }: { assets: { id: string; name: string
     () => [...points].filter((p) => !p.value_kind || p.value_kind === "number").reverse(),
     [points],
   );
-  const max = Math.max(...ordered.map((p) => Math.abs(p.value)), 1);
 
   return (
-    <div className="card" style={{ marginBottom: 12 }}>
-      <div className="topbar" style={{ marginBottom: 8 }}>
+    <div className="pc-surface">
+      <div className="pc-head">
         <h2>Signal history</h2>
         <div className="row-actions">
           <select value={assetId} onChange={(e) => setAssetId(e.target.value)}>
@@ -146,15 +165,15 @@ function HistoryDashboard({ assets, rows }: { assets: { id: string; name: string
         </div>
       </div>
       {ordered.length ? (
-        <div className="spark" style={{ margin: "8px 0" }}>
-          {ordered.map((p, i) => (
-            <i key={i} title={`${p.value} ${p.unit} · ${fmt(p.observed_at)}`} style={{ height: `${Math.max(8, (Math.abs(p.value) / max) * 36)}px` }} />
-          ))}
-        </div>
+        <AreaChart
+          points={ordered.map((p) => ({ t: new Date(p.observed_at).getTime(), v: p.value }))}
+          unit={ordered[0].unit}
+          label={`${capability} history`}
+        />
       ) : points.length ? (
         <p className="empty">{showValue(points[0])}</p>
       ) : (
-        <p className="empty">No observations for this asset and signal in the selected range.</p>
+        <EmptyState kind="telemetry" title="No data in this range">No observations for this asset and signal in the selected range. Try a longer range.</EmptyState>
       )}
     </div>
   );

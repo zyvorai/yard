@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { clearToken, getToken } from "../lib/api";
 import CommandPalette from "./CommandPalette";
+import { YardMark } from "./art";
 
 function navIcon(d: string) {
   return (
@@ -104,7 +105,7 @@ export default function Shell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <div className="brand">
           <div className="brand-mark">
-            <img src="/logo.svg" width={32} height={32} alt="Zyvor" />
+            <YardMark size={32} />
             <div>
               <div className="name">Yard</div>
               <div className="sub">zyvor.dev</div>

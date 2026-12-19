@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState, type ReactNode } from "react";
 import { api, getToken } from "../lib/api";
+import { EmptyState } from "../components/art";
 
 type Place = { id: string; name: string; kind: string; parent_id?: string; floorplan?: string };
 type Template = { id: string; name: string; kind: string };
@@ -90,7 +91,7 @@ export default function Locations() {
 
   function tree(parentID: string | undefined, depth: number): ReactNode[] {
     return byParent(parentID).flatMap((row) => [
-      <div key={row.id} style={{ paddingLeft: depth * 16, marginBottom: 6 }}>
+      <div key={row.id} className={`pp-tree-row${place === row.id ? " active" : ""}`} style={{ paddingLeft: depth * 20 }}>
         <button type="button" className="btn small ghost" onClick={() => void show(row.id)}>{row.name}</button> <span className="pill info">{row.kind}</span>
         {row.floorplan ? <span className="lede"> · plan {row.floorplan}</span> : null}
       </div>,
@@ -107,10 +108,10 @@ export default function Locations() {
         </div>
       </div>
       {msg && <p className="lede" style={{ marginBottom: 12 }}>{msg}</p>}
-      <div className="grid" style={{ gridTemplateColumns: "1.2fr .8fr" }}>
+      <div className="pp-two">
         <div className="card">
           <h2>Places</h2>
-          {rows.length ? tree(undefined, 0) : <p className="empty">No places yet.</p>}
+          {rows.length ? tree(undefined, 0) : <EmptyState kind="sites" title="No places yet">Add a region, campus or building to organise your assets.</EmptyState>}
           {canWrite && (
             <form onSubmit={createPlace} style={{ marginTop: 16 }}>
               <label>Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>

@@ -211,6 +211,16 @@ export default function Admin() {
       </div>
       {msg && <p className="lede" style={{ marginBottom: 12 }}>{msg}</p>}
 
+      <div className="pl-admin">
+      <nav className="pl-subnav" aria-label="Administration sections">
+        <a href="#adm-sessions">Sessions</a>
+        {me?.role === "admin" && <a href="#adm-users">Users</a>}
+        <a href="#adm-policies">Severity policies</a>
+        <a href="#adm-connectors">Connector credentials</a>
+        <a href="#adm-keys">API keys</a>
+        <a href="#adm-audit">Audit history</a>
+      </nav>
+      <div className="pl-admin-main">
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card">
           <h2>Workspace</h2>
@@ -230,12 +240,12 @@ export default function Admin() {
         </div>
       </div>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div id="adm-sessions" className="card pl-anchor" style={{ marginBottom: 16 }}>
         <div className="topbar" style={{ marginBottom: 12 }}>
           <h2>Sessions</h2>
           <button
             type="button"
-            className="btn small ghost"
+            className="btn small ghost pl-danger"
             onClick={async () => {
               await api("/api/v1/auth/sessions", { method: "DELETE" });
               clearToken();
@@ -249,7 +259,7 @@ export default function Admin() {
           {sessions.map((s) => (
             <li key={s.id}>
               {fmt(s.created_at)} · expires {fmt(s.expires_at)}{" "}
-              <button type="button" className="btn small ghost" onClick={async () => { await api(`/api/v1/auth/sessions/${s.id}`, { method: "DELETE" }); await load(); }}>
+              <button type="button" className="btn small ghost pl-danger" onClick={async () => { await api(`/api/v1/auth/sessions/${s.id}`, { method: "DELETE" }); await load(); }}>
                 Revoke
               </button>
             </li>
@@ -259,7 +269,7 @@ export default function Admin() {
       </div>
 
       {me?.role === "admin" && (
-        <div className="card" style={{ marginBottom: 16 }}>
+        <div id="adm-users" className="card pl-anchor" style={{ marginBottom: 16 }}>
           <div className="topbar" style={{ marginBottom: 12 }}>
             <h2>Users</h2>
             <button type="button" className="btn small accent" onClick={() => setInviteOpen((v) => !v)}>
@@ -306,7 +316,7 @@ export default function Admin() {
                       </select>
                       <button
                         type="button"
-                        className="btn small ghost"
+                        className={`btn small ghost${u.active ? " pl-danger" : ""}`}
                         disabled={u.id === me?.id}
                         onClick={() => setActive(u, !u.active)}
                       >
@@ -323,7 +333,7 @@ export default function Admin() {
         </div>
       )}
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div id="adm-policies" className="card pl-anchor" style={{ marginBottom: 16 }}>
         <h2 style={{ marginBottom: 12 }}>Incident severity policies</h2>
         <p className="lede" style={{ marginBottom: 12 }}>
           Highest priority match wins. Use match kind <code>capability</code>, <code>automation</code>, or <code>default</code>.
@@ -371,7 +381,7 @@ export default function Admin() {
                   <>
                     <Health value={p.severity} />
                     <button type="button" className="btn small ghost" onClick={() => startEdit(p)}>Edit</button>
-                    <button type="button" className="btn small ghost" onClick={() => removePolicy(p)}>Delete</button>
+                    <button type="button" className="btn small ghost pl-danger" onClick={() => removePolicy(p)}>Delete</button>
                   </>
                 }
               />
@@ -382,7 +392,7 @@ export default function Admin() {
         )}
       </div>
 
-      <div style={{ marginBottom: 16 }}>
+      <div id="adm-connectors" className="pl-anchor" style={{ marginBottom: 16 }}>
         <GroupedList title="Connector credentials">
           {connectors.map((c) => (
             <GroupedRow
@@ -411,7 +421,7 @@ export default function Admin() {
         </GroupedList>
       </div>
 
-      <div className="card" style={{ marginBottom: 16 }}>
+      <div id="adm-keys" className="card pl-anchor" style={{ marginBottom: 16 }}>
         <h2 style={{ marginBottom: 12 }}>Your API keys</h2>
         <p className="lede" style={{ marginBottom: 12 }}>
           Long-lived, per-person credentials for scripts and automation — separate from connector tokens, which are shared per-integration.
@@ -430,7 +440,7 @@ export default function Admin() {
                 icon="🔑"
                 label={k.name}
                 description={keyReveal[k.id] || `${k.token_hint} · ${k.last_used_at ? `last used ${fmt(k.last_used_at)}` : "never used"}`}
-                trailing={<button type="button" className="btn small ghost" onClick={() => revokeKey(k)}>Revoke</button>}
+                trailing={<button type="button" className="btn small ghost pl-danger" onClick={() => revokeKey(k)}>Revoke</button>}
               />
             ))}
           </GroupedList>
@@ -439,7 +449,7 @@ export default function Admin() {
         )}
       </div>
 
-      <div className="card table-wrap">
+      <div id="adm-audit" className="card table-wrap pl-anchor">
         <h2 style={{ marginBottom: 12 }}>Audit history</h2>
         <table>
           <thead><tr><th>When</th><th>Actor</th><th>Action</th><th>Object</th><th>Detail</th></tr></thead>
@@ -449,6 +459,8 @@ export default function Admin() {
             ))}
           </tbody>
         </table>
+      </div>
+      </div>
       </div>
     </>
   );

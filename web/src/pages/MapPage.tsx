@@ -5,6 +5,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react
 import { Link } from "react-router-dom";
 import { api, Asset, Site } from "../lib/api";
 import { Health, fmt } from "../components/Shell";
+import { EmptyState } from "../components/art";
 import type { MapPin } from "../components/YardMap";
 import { notifyCritical, useYardStream } from "../lib/stream";
 
@@ -111,7 +112,7 @@ export default function MapPage() {
         />
       </Suspense>
 
-      <aside className="map-panel map-glass">
+      <aside className="map-panel map-glass pp-map-panel">
         <h1>Map</h1>
         <p className="lede">{pins.length} locations · {attention} need attention</p>
         <input
@@ -161,7 +162,7 @@ export default function MapPage() {
       </aside>
 
       {selected && (
-        <div className="map-detail map-glass">
+        <div className="map-detail map-glass pp-map-detail">
           <p className="kicker">{selected.entity}</p>
           <h2>{selected.name}</h2>
           <p className="lede" style={{ marginTop: 4 }}>{selected.kind}</p>
@@ -200,11 +201,10 @@ export default function MapPage() {
 
       {!pins.length && !q && kind === "all" && health === "all" && (
         <div className="map-empty">
-          <div className="map-glass">
-            <h2 style={{ margin: "0 0 8px", fontSize: 20 }}>No coordinates yet</h2>
-            <p className="lede" style={{ margin: 0 }}>
+          <div className="map-glass pp-map-empty">
+            <EmptyState kind="map" title="No coordinates yet">
               Add latitude and longitude on a site or asset to plot it here.
-            </p>
+            </EmptyState>
           </div>
         </div>
       )}
