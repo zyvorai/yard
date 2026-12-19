@@ -113,18 +113,18 @@ export default function Locations() {
           <h2>Places</h2>
           {rows.length ? tree(undefined, 0) : <EmptyState kind="sites" title="No places yet">Add a region, campus or building to organise your assets.</EmptyState>}
           {canWrite && (
-            <form onSubmit={createPlace} style={{ marginTop: 16 }}>
-              <label>Name<input value={name} onChange={(e) => setName(e.target.value)} required /></label>
-              <label>Kind
+            <form className="pp-form" onSubmit={createPlace}>
+              <label className="pp-f-name"><span>Name</span><input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Riverside campus" required /></label>
+              <label><span>Kind</span>
                 <select value={kind} onChange={(e) => setKind(e.target.value)}>{KINDS.map((k) => <option key={k}>{k}</option>)}</select>
               </label>
-              <label>Parent
+              <label><span>Parent</span>
                 <select value={parent} onChange={(e) => setParent(e.target.value)}>
                   <option value="">None</option>
                   {rows.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
                 </select>
               </label>
-              <button className="btn small accent" type="submit" style={{ marginTop: 8 }}>Add place</button>
+              <button className="btn accent" type="submit">Add place</button>
             </form>
           )}
         </div>
@@ -133,9 +133,9 @@ export default function Locations() {
           {templates.map((t) => <p key={t.id}>{t.name} <span className="pill stale">{t.kind}</span></p>)}
           {!templates.length && <p className="empty">No templates yet.</p>}
           {canWrite && (
-            <form onSubmit={createTemplate} style={{ marginTop: 12 }}>
-              <label>Name<input value={tpl} onChange={(e) => setTpl(e.target.value)} required /></label>
-              <button className="btn small ghost" type="submit" style={{ marginTop: 8 }}>Add template</button>
+            <form className="pp-form pp-form--inline" onSubmit={createTemplate}>
+              <label className="pp-f-name"><span>Name</span><input value={tpl} onChange={(e) => setTpl(e.target.value)} placeholder="e.g. Cold room sensor" required /></label>
+              <button className="btn" type="submit">Add template</button>
             </form>
           )}
           <h2 style={{ marginTop: 20 }}>Floor plan</h2>

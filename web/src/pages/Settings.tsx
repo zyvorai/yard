@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "../components/icons";
+import SubNav from "../components/SubNav";
 import { api } from "../lib/api";
 import { useTheme } from "../lib/theme";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
@@ -57,11 +58,14 @@ export default function Settings() {
         </div>
       </div>
       <div className="pl-settings">
-      <nav className="pl-subnav" aria-label="Settings sections">
-        <a href="#set-appearance">Appearance</a>
-        {admin && <a href="#set-retention">Telemetry retention</a>}
-        <a href="#set-auth">Authenticator</a>
-      </nav>
+      <SubNav
+        label="Settings sections"
+        items={[
+          { id: "set-appearance", label: "Appearance", icon: "appearance" },
+          ...(admin ? [{ id: "set-retention", label: "Telemetry retention", icon: "clock" as const }] : []),
+          { id: "set-auth", label: "Authenticator", icon: "shield" },
+        ]}
+      />
       <div className="settings-stack">
         <section id="set-appearance" className="pl-anchor"><GroupedList title="Appearance">
           <GroupedRow
