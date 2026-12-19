@@ -1,9 +1,9 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { clearToken, getToken } from "../lib/api";
+import { api, clearToken, getToken } from "../lib/api";
 import CommandPalette from "./CommandPalette";
 import { YardMark } from "./art";
 import { Icon, type IconName } from "./icons";
@@ -29,25 +29,13 @@ const NAV_ICON: Record<string, IconName> = {
   "/onboarding": "onboarding",
 };
 
-const items: [string, string][] = [
-  ["/", "Overview"],
-  ["/assets", "Assets"],
-  ["/sites", "Sites"],
-  ["/locations", "Locations"],
-  ["/map", "Map"],
-  ["/telemetry", "Telemetry"],
-  ["/dashboards", "Dashboards"],
-  ["/work", "Work orders"],
-  ["/field", "Field"],
-  ["/incidents", "Incidents"],
-  ["/automations", "Automations"],
-  ["/playbooks", "Playbooks"],
-  ["/cost", "Cost"],
-  ["/integrations", "Integrations"],
-  ["/admin", "Administration"],
-  ["/diagnostics", "Diagnostics"],
-  ["/settings", "Settings"],
-  ["/onboarding", "Get started"],
+/** The dock: pages grouped by purpose, with a rail running under each group. */
+const DOCK: { label: string; items: [string, string][] }[] = [
+  { label: "Operate", items: [["/", "Overview"], ["/assets", "Assets"], ["/sites", "Sites"], ["/locations", "Locations"], ["/map", "Map"]] },
+  { label: "Observe", items: [["/telemetry", "Telemetry"], ["/dashboards", "Dashboards"], ["/incidents", "Incidents"]] },
+  { label: "Act", items: [["/work", "Work orders"], ["/field", "Field"], ["/automations", "Automations"], ["/playbooks", "Playbooks"]] },
+  { label: "Manage", items: [["/cost", "Cost"], ["/integrations", "Integrations"], ["/admin", "Administration"], ["/diagnostics", "Diagnostics"]] },
+  { label: "You", items: [["/settings", "Settings"], ["/onboarding", "Get started"]] },
 ];
 
 const mobileItems: [string, string, IconName][] = [
@@ -71,39 +59,54 @@ export default function Shell({ children }: { children: ReactNode }) {
     window.location.href = "/login";
   }
 
+  const [openIncidents, setOpenIncidents] = useState(0);
+  useEffect(() => {
+    let live = true;
+    api<{ open_incidents?: number }>("/api/v1/overview")
+      .then((d) => { if (live) setOpenIncidents(d.open_incidents || 0); })
+      .catch(() => {});
+    return () => { live = false; };
+  }, [loc.pathname]);
+
+  function openPalette() {
+    window.dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true }));
+  }
+
   return (
     <div className="app">
       <a href="#main-content" className="skip-link">Skip to content</a>
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">
-            <YardMark size={32} />
-            <div>
-              <div className="name">Yard</div>
-              <div className="sub">zyvor.dev</div>
-            </div>
+      <header className="appbar">
+        <NavLink to="/" className="appbar-brand" aria-label="Yard home">
+          <YardMark size={30} />
+          <span>Yard</span>
+        </NavLink>
+        <button type="button" className="appbar-search" onClick={openPalette} aria-label="Search or jump to a page">
+          <Icon name="search" size={15} />
+          <span>Search or jump to…</span>
+          <kbd>⌘K</kbd>
+        </button>
+      </header>
+      <nav className="dock" aria-label="Primary">
+        {DOCK.map((g) => (
+          <div className="dock-group" key={g.label} role="group" aria-label={g.label}>
+            {g.items.map(([to, label]) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                aria-label={label}
+                className={({ isActive }) => `dock-item${isActive ? " active" : ""}`}
+              >
+                <Icon name={NAV_ICON[to]} size={22} weight={1.55} />
+                {to === "/incidents" && openIncidents > 0 && (
+                  <i className="dock-badge" aria-label={`${openIncidents} open`}>{openIncidents > 99 ? "99+" : openIncidents}</i>
+                )}
+                <span className="dock-tip">{label}</span>
+              </NavLink>
+            ))}
           </div>
-        </div>
-        <nav className="nav">
-          {items.slice(0, 9).map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              <Icon name={NAV_ICON[to]} size={19} className="nav-ico" />
-              {label}
-            </NavLink>
-          ))}
-          <div className="sec">Platform</div>
-          {items.slice(9).map(([to, label]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "active" : "")}>
-              <Icon name={NAV_ICON[to]} size={19} className="nav-ico" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="foot">
-          <div>Northwind Operations</div>
-          <p className="lede" style={{ marginTop: 6, fontSize: 11 }}>⌘K command palette</p>
-        </div>
-      </aside>
+        ))}
+      </nav>
       <main id="main-content" tabIndex={-1} className={mapMode ? "main main--map" : "main"}>{children}</main>
       <button
         type="button"
