@@ -4,6 +4,12 @@ image:
   pullPolicy: IfNotPresent
 
 replicaCount: 1
+nameOverride: ""
+
+# Name of an existing Secret to read sensitive settings from instead of the
+# inline values below. Keys (all optional, only the ones present are used):
+#   secret-key, database-url, oidc-client-secret
+existingSecret: ""
 
 listen: ":8080"
 databaseUrl: "file:/var/lib/yard/yard.db?_pragma=busy_timeout(5000)&_pragma=foreign_keys(ON)"
@@ -22,6 +28,8 @@ service:
 
 persistence:
   enabled: true
+  # Use ReadWriteMany (or disable persistence and use Postgres) when running more than one replica.
+  accessMode: ReadWriteOnce
   size: 5Gi
   storageClass: ""
 
@@ -35,3 +43,53 @@ oidc:
   issuer: ""
   clientId: ""
   clientSecret: ""
+
+# Extra environment variables, as a list of Kubernetes EnvVar objects.
+extraEnv: []
+
+serviceAccount:
+  create: false
+  name: ""
+  # For cloud workload identity, e.g. eks.amazonaws.com/role-arn,
+  # iam.gke.io/gcp-service-account, azure.workload.identity/client-id.
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+# Applied to the pod. The image's user is not pinned to a numeric id, so
+# runAsNonRoot is not forced here. Example: {fsGroup: 100}
+podSecurityContext: {}
+securityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  seccompProfile:
+    type: RuntimeDefault
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpreadConstraints: []
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: yard.example.com
+      path: /
+      pathType: Prefix
+  # tls: [{secretName: yard-tls, hosts: [yard.example.com]}]
+  tls: []
+
+# Only useful with more than one replica (Postgres required).
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+# Needs a postgres:// databaseUrl and a metrics-server in the cluster.
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 70

@@ -90,7 +90,9 @@ helm upgrade --install yard ./deploy/helm/yard \
 | --- | --- |
 | `listen` / `databaseUrl` | Process bind address and SQLite/Postgres DSN |
 | `mode` / `publicUrl` / `secretKey` / `corsOrigins` | Runtime mode and production hardening |
-| `persistence.*` | PVC for SQLite when not using an external DB |
+| `persistence.*` | PVC for SQLite or attachments (`accessMode`, `size`, `storageClass`) |
+| `existingSecret` | Secret holding `secret-key`, `database-url`, `oidc-client-secret` |
+| `ingress.*`, `serviceAccount.*`, `podDisruptionBudget.*`, `autoscaling.*` | Cloud options, all off by default. See [Cloud](./cloud) |
 | `oidc.enabled` + `oidc.issuer` / `clientId` / `clientSecret` | Sets `YARD_OIDC_*` for discovery, start, and callback login |
 
 For remote hosts, prefer `make deploy-remote H=<host> U=sus`
