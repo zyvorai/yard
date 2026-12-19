@@ -26,7 +26,7 @@ export default function ScreenshotStrip(): ReactNode {
           A real product, not a mockup
         </Heading>
         <p className="text--center">
-          Captured against a live lab deployment.{' '}
+          Captured from the real console.{' '}
           <Link to="/tour">See the full tour →</Link>
         </p>
         <div className={styles.grid}>

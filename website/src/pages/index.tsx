@@ -53,7 +53,7 @@ function HomepageHeader() {
               alt="Yard Overview — asset health, incidents, and recent activity"
             />
             <p className={styles.heroMediaCaption}>
-              Captured against a live lab deployment, not a mockup.
+              Captured from the real console, not a mockup.
             </p>
           </div>
         </div>

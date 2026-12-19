@@ -27,9 +27,8 @@ The apple.com blue and white system shared by the Zyvor repos.
 | Hairline / card | `#d2d2d7` / `#ffffff` | `#3a3a3c` / `#1c1c1e` |
 | Blue | `#0071e3` to `#2997ff` | `#0a84ff` to `#5eb0ff` |
 
-Type is Helvetica Neue with Menlo for code-ish labels. The Zyvor "Z" mark is drawn in blue. The only orange
-(`#ff6a2a`) is the single dot in the caption; the small orange logo inside the screenshot is part of the real
-console capture.
+Type is Helvetica Neue with Menlo for code-ish labels. The Yard mark (a Y drawn as a rail-yard switch) is drawn in blue. The only orange
+(`#ff6a2a`) is the single dot in the caption.
 
 Copy is verified against `README.md` and `go.mod` (standalone, Zyvor Production Licence, Go 1.27+). The caption is true
 because `docs/ux/*.png` are captures from a lab deployment.

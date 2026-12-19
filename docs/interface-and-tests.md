@@ -9,7 +9,7 @@ The console interface principles and how the project is tested.
 Apple-inspired, original identity:
 
 - White and soft-gray surfaces, dark type, generous spacing
-- Apple-blue (`#0071e3` / `#0a84ff` in dark mode) for primary actions and selected states; the Zyvor mark keeps its own brand orange
+- Apple-blue (`#0071e3` / `#0a84ff` in dark mode) for primary actions and selected states; the Yard mark is a blue squircle with a white Y drawn as a rail-yard switch
 - Compact labeled sidebar; asset detail panel that does not replace the list
 - Dark, searchable diagnostics
 - System fonts (no CDN), visible keyboard focus, reduced-motion support
