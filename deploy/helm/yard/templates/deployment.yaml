@@ -71,9 +71,7 @@ spec:
             - name: YARD_LISTEN
               value: {{ .Values.listen | quote }}
             - name: YARD_DATABASE_URL
-              {{- if and .Values.existingSecret (not $pg) }}
-              value: {{ .Values.databaseUrl | quote }}
-              {{- else if .Values.existingSecret }}
+              {{- if .Values.existingSecret }}
               valueFrom:
                 secretKeyRef: {name: {{ .Values.existingSecret | quote }}, key: database-url, optional: true}
               {{- else }}
@@ -114,6 +112,12 @@ spec:
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: {{ .periodSeconds }}
+            failureThreshold: {{ .failureThreshold }}
+          {{- end }}
           readinessProbe:
             httpGet: {path: /readyz, port: http}
             initialDelaySeconds: 3
