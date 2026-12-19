@@ -477,3 +477,18 @@ td { padding-top: 11px; padding-bottom: 11px; }
 .pp-form--inline { grid-template-columns: minmax(0, 1fr) auto; }
 @media (max-width: 900px) { .pp-form { grid-template-columns: 1fr 1fr; } .pp-form .pp-f-name { grid-column: 1 / -1; } .pp-form--inline { grid-template-columns: 1fr; } }
 .plb-head h2 { color: var(--ink); }
+
+/* ====================================================== phone layout */
+@media (max-width: 720px) {
+  /* page title row: stack the title above its actions instead of squeezing it into a sliver */
+  .topbar { flex-direction: column; align-items: stretch; gap: 12px; }
+  .topbar > div:last-child:not(:first-child), .topbar .actions, .topbar .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  /* section nav becomes one swipeable row of pills */
+  nav.pl-subnav { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 6px; margin: 0 -4px 14px; padding: 2px 4px 6px; scrollbar-width: none; position: static; }
+  .pl-subnav::-webkit-scrollbar { display: none; }
+  .pl-subnav a { flex: 0 0 auto; white-space: nowrap; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+  .pl-subnav a.active { border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+  .pl-subnav a.active::before { display: none; }
+  .topbar .search, .topbar select { flex: 1 1 100%; min-width: 0; }
+  .plb-step { row-gap: 2px; }
+}
