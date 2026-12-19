@@ -100,10 +100,8 @@ def svg(p, shot_uri):
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="1200" height="630" fill="url(#wash)"/>
 
-  <!-- Zyvor mark (blue) -->
-  <rect x="72" y="56" width="56" height="56" rx="13" fill="url(#blue)"/>
-  <path d="M86.5 70 113.5 70 86.5 98 113.5 98" fill="none" stroke="#ffffff" stroke-width="7"
-        stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Yard mark -->
+  <g transform="translate(72 56) scale(0.4667)"><defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa8ff"/><stop offset="1" stop-color="#0050d0"/></linearGradient><linearGradient id="ys" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="120" height="120" rx="27" fill="url(#yg)"/><rect width="120" height="120" rx="27" fill="url(#ys)"/><g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path d="M35 33 L60 61 L85 33"/><path d="M60 61 V90"/></g><g fill="#0a58d8" stroke="#fff" stroke-width="6"><circle cx="35" cy="33" r="6.5"/><circle cx="85" cy="33" r="6.5"/><circle cx="60" cy="90" r="6.5"/></g></g>
 
   <!-- wordmark + tagline -->
   <text x="68" y="262" font-family="{SANS}" font-size="132" font-weight="700" letter-spacing="-4" fill="{p['ink']}">Yard</text>
@@ -138,7 +136,7 @@ def svg(p, shot_uri):
 
   <!-- caption: the single orange dot -->
   <circle cx="{win_x + 8}" cy="{cap_y - 5}" r="5" fill="#ff6a2a"/>
-  <text x="{win_x + 24}" y="{cap_y}" font-family="{SANS}" font-size="17" fill="{p['sec']}">Captured against a live lab deployment, not a mockup.</text>
+  <text x="{win_x + 24}" y="{cap_y}" font-family="{SANS}" font-size="17" fill="{p['sec']}">Captured from the real console, not a mockup.</text>
 </svg>
 '''
 

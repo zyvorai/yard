@@ -82,7 +82,7 @@ export default function Tour(): ReactNode {
   return (
     <Layout
       title="Product tour"
-      description="A walkthrough of the Yard console, captured against a live lab deployment.">
+      description="A walkthrough of the Yard console, captured from the real console.">
       <TourHeader />
       <main>
         <div className="container">
