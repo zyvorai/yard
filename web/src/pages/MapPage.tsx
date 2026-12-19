@@ -7,7 +7,7 @@ import { api, Asset, Site } from "../lib/api";
 import { Health, fmt } from "../components/Shell";
 import { EmptyState } from "../components/art";
 import type { MapPin } from "../components/YardMap";
-import { notifyCritical, useYardStream } from "../lib/stream";
+import { notifyCritical, useCoalesced, useYardStream } from "../lib/stream";
 
 const YardMap = lazy(() => import("../components/YardMap"));
 
@@ -22,7 +22,7 @@ export default function MapPage() {
   const [q, setQ] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const reload = useCallback(() => {
+  const fetchAll = useCallback(() => {
     Promise.all([
       api<Asset[]>("/api/v1/assets"),
       api<Site[]>("/api/v1/sites"),
@@ -32,7 +32,9 @@ export default function MapPage() {
     });
   }, []);
 
-  useEffect(() => { reload(); }, [reload]);
+  const reload = useCoalesced(fetchAll);
+
+  useEffect(() => { fetchAll(); }, [fetchAll]);
 
   useYardStream((ev) => {
     if (ev.kind === "asset.health" || ev.kind === "assets.stale" || ev.kind === "observation" || ev.kind === "inventory" || ev.kind === "site.created" || ev.kind === "site.updated") {

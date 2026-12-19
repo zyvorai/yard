@@ -1,7 +1,7 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { api, getToken } from "./api";
 
 export type StreamEvent = { kind: string; data: unknown };
@@ -72,4 +72,20 @@ export function notifyCritical(title: string, body: string) {
   if (Notification.permission === "default") {
     void Notification.requestPermission();
   }
+}
+
+/**
+ * Coalesce bursts of calls into one trailing call. A stream can emit an event per
+ * observation (dozens per simulator tick); refetching on each one floods the API
+ * and re-renders the page. The pending call is dropped on unmount.
+ */
+export function useCoalesced(fn: () => void, ms = 1500): () => void {
+  const latest = useRef(fn);
+  latest.current = fn;
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return useCallback(() => {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => latest.current(), ms);
+  }, [ms]);
 }

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api, Overview as Ov } from "../lib/api";
 import { fmt } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
-import { notifyCritical, useYardStream } from "../lib/stream";
+import { notifyCritical, useCoalesced, useYardStream } from "../lib/stream";
 import { Bars, EmptyState, HeroNetwork, Ring, type Tone } from "../components/art";
 
 function EventIcon() {
@@ -74,6 +74,7 @@ export default function Overview() {
     }).catch(() => {});
   }, []);
 
+  const refreshSoon = useCoalesced(refresh);
   useYardStream((ev) => {
     setLive(true);
     setPulse(ev.kind);
@@ -85,7 +86,7 @@ export default function Overview() {
       refresh();
     }
     if (ev.kind === "assets.stale" || ev.kind === "asset.health" || ev.kind === "observation" || ev.kind === "workorder.created" || ev.kind === "automation.notify") {
-      refresh();
+      refreshSoon();
     }
   });
 

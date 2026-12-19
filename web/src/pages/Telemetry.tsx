@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Observation, Telemetry } from "../lib/api";
 import { fmt } from "../components/Shell";
-import { useYardStream } from "../lib/stream";
+import { useCoalesced, useYardStream } from "../lib/stream";
 import { EmptyState, Ring } from "../components/art";
 import { AreaChart, StatTile } from "../components/charts";
 
@@ -26,8 +26,9 @@ export default function TelemetryPage() {
     setRows(await api<Telemetry[]>("/api/v1/telemetry"));
   }
   useEffect(() => { load(); }, []);
+  const reloadSoon = useCoalesced(load);
   useYardStream((ev) => {
-    if (ev.kind === "observation" || ev.kind === "asset.health") load();
+    if (ev.kind === "observation" || ev.kind === "asset.health") reloadSoon();
   });
 
   const grouped = useMemo(() => {
