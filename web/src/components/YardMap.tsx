@@ -69,12 +69,15 @@ export default function YardMap({ pins, selectedId, onSelect }: Props) {
     }
     const lats = pins.map((p) => p.latitude);
     const lngs = pins.map((p) => p.longitude);
+    // The list panel floats over the left on wide screens and over the top on phones.
+    const narrow = map.getContainer().clientWidth < 720;
+    const padding = narrow ? { top: 410, bottom: 130, left: 40, right: 40 } : { top: 80, bottom: 80, left: 400, right: 80 };
     map.fitBounds(
       [
         [Math.min(...lngs), Math.min(...lats)],
         [Math.max(...lngs), Math.max(...lats)],
       ],
-      { padding: { top: 80, bottom: 80, left: 400, right: 80 }, duration: animate ? 700 : 0, maxZoom: 15 }
+      { padding, duration: animate ? 700 : 0, maxZoom: 15 }
     );
   }, [pins]);
 
