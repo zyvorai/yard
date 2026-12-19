@@ -64,8 +64,14 @@ export default function Settings() {
           <p className="lede">Appearance and session preferences for this console.</p>
         </div>
       </div>
+      <div className="pl-settings">
+      <nav className="pl-subnav" aria-label="Settings sections">
+        <a href="#set-appearance">Appearance</a>
+        {admin && <a href="#set-retention">Telemetry retention</a>}
+        <a href="#set-auth">Authenticator</a>
+      </nav>
       <div className="settings-stack">
-        <GroupedList title="Appearance">
+        <section id="set-appearance" className="pl-anchor"><GroupedList title="Appearance">
           <GroupedRow
             icon={<AppearanceIcon />}
             label="Appearance"
@@ -81,9 +87,9 @@ export default function Settings() {
               </div>
             }
           />
-        </GroupedList>
+        </GroupedList></section>
         {admin && (
-          <form className="card" onSubmit={saveRetention} style={{ marginTop: 16 }}>
+          <form id="set-retention" className="card pl-anchor" onSubmit={saveRetention} style={{ marginTop: 16 }}>
             <h2>Telemetry retention</h2>
             <p className="lede">0 keeps every observation. Any other number deletes readings older than that many days. The leader replica runs the purge about once an hour.</p>
             <label>Days
@@ -93,7 +99,7 @@ export default function Settings() {
             {msg && <p className="lede">{msg}</p>}
           </form>
         )}
-        <form className="card" onSubmit={confirmOtp} style={{ marginTop: 16 }}>
+        <form id="set-auth" className="card pl-anchor" onSubmit={confirmOtp} style={{ marginTop: 16 }}>
           <h2>Authenticator</h2>
           <p className="lede">After you confirm a code, sign-in asks for it.</p>
           {!otpSecret && <button className="btn small" type="button" onClick={startOtp}>Set up</button>}
@@ -107,6 +113,7 @@ export default function Settings() {
             </>
           )}
         </form>
+      </div>
       </div>
     </>
   );

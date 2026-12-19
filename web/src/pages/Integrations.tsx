@@ -4,6 +4,16 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api, Connector } from "../lib/api";
 import { fmt } from "../components/Shell";
+import { EmptyState } from "../components/art";
+
+function dotTone(status: string) {
+  return status === "connected" ? "ok" : status === "available" ? "info" : status === "error" || status === "failed" ? "bad" : "stale";
+}
+
+function KindChip({ kind }: { kind: string }) {
+  const letters = kind.replace(/[^a-zA-Z0-9]/g, "").slice(0, 2).toUpperCase() || "?";
+  return <span className="pl-logo" aria-hidden="true">{letters}</span>;
+}
 
 type ActionResult = { id: string; status: string; result: string; action: string };
 type ActionRow = { id: string; action: string; status: string; result: string; created_at: string; expires_at?: string };
@@ -163,20 +173,27 @@ export default function Integrations() {
         </div>
       </div>
       {msg && <p className="lede" style={{ marginBottom: 12 }}>{msg}</p>}
-      <div className="card" style={{ marginBottom: 12 }}>
+      <div className="card pl-kinds-card" style={{ marginBottom: 12 }}>
         <h2>Connector kinds</h2>
-        <p className="lede">{catalog.map((k) => k.name).join(" · ")}</p>
+        <div className="pl-kinds">{catalog.map((k) => <span key={k.name} className="pl-kind">{k.name}</span>)}</div>
       </div>
-      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))" }}>
+      <div className="grid pl-conn-grid" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(300px,1fr))" }}>
         {rows.map((c) => {
           const actions = parseActions(c.actions);
           const executable = c.kind === "device-agent" || c.kind === "nodra" || c.kind === "fleet" || c.kind === "ota";
           return (
-            <div className="card" key={c.id}>
-              <h2>{c.kind}</h2>
-              <div className="card-title">{c.name}</div>
+            <div className="card pl-conn" key={c.id}>
+              <div className="pl-conn-head">
+                <KindChip kind={c.kind} />
+                <div className="pl-conn-id">
+                  <h2>{c.kind}</h2>
+                  <div className="card-title">{c.name}</div>
+                </div>
+                <span className={`pl-dot pl-dot-${dotTone(c.status)}`} aria-hidden="true" />
+              </div>
               <p>
                 <span className={`pill ${c.status === "connected" ? "ok" : c.status === "available" ? "info" : "stale"}`}>{c.status}</span>
+                <span className="pl-seen">Last seen {fmt(c.last_sync_at)}</span>
               </p>
               <EndpointForm
                 key={c.id + (c.endpoint || "")}
@@ -227,7 +244,7 @@ export default function Integrations() {
           );
         })}
         {!rows.length && (
-          <p className="empty">No connectors yet. Finish <a href="/onboarding">Get started</a> or check seed data.</p>
+          <div className="card" style={{ gridColumn: "1 / -1" }}><EmptyState kind="generic" title="No connectors yet">Finish <a href="/onboarding">Get started</a> or check seed data.</EmptyState></div>
         )}
       </div>
       <div className="card table-wrap" style={{ marginTop: 16 }}>

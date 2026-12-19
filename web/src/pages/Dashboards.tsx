@@ -3,6 +3,8 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { api, Asset, Observation } from "../lib/api";
+import { EmptyState, Sparkline } from "../components/art";
+import { StatTile } from "../components/charts";
 
 type Panel = { asset_id: string; capability: string; title?: string };
 type Board = { id: string; name: string; panels: Panel[] };
@@ -67,8 +69,13 @@ export default function Dashboards() {
           <p className="lede">Saved panels for the signals you watch. Each panel is one asset and one capability.</p>
         </div>
       </div>
+      <div className="pc-strip">
+        <StatTile label="Boards" value={boards.length} sub="saved dashboards" tone="accent" />
+        <StatTile label="Panels" value={boards.reduce((n, b) => n + b.panels.length, 0)} sub="asset and signal pairs" tone="indigo" />
+        <StatTile label="Assets" value={assets.length} sub="available to chart" tone="teal" />
+      </div>
       {canWrite && (
-        <form className="card" onSubmit={create} style={{ marginBottom: 12 }}>
+        <form className="pc-surface" onSubmit={create}>
           <div className="row-actions">
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Board name" required />
             <select value={assetId} onChange={(e) => setAssetId(e.target.value)}>
@@ -81,18 +88,18 @@ export default function Dashboards() {
         </form>
       )}
       {boards.map((b) => (
-        <div className="card" key={b.id} style={{ marginBottom: 12 }}>
-          <div className="topbar" style={{ marginBottom: 8 }}>
+        <div className="pc-surface" key={b.id}>
+          <div className="pc-head">
             <h2>{b.name}</h2>
             {canWrite && <button className="btn small ghost" type="button" onClick={() => remove(b.id)}>Delete</button>}
           </div>
-          {!b.panels.length && <p className="empty">No panels on this board.</p>}
-          <div className="signal-grid">
+          {!b.panels.length && <EmptyState kind="telemetry" title="No panels on this board">Add a panel by saving a board with an asset and capability.</EmptyState>}
+          <div className="pc-panels">
             {b.panels.map((p, i) => <PanelCard key={i} panel={p} assetName={assets.find((a) => a.id === p.asset_id)?.name || p.asset_id} />)}
           </div>
         </div>
       ))}
-      {!boards.length && <p className="empty">No dashboards yet.</p>}
+      {!boards.length && <EmptyState kind="generic" title="No dashboards yet">{canWrite ? "Name a board, pick an asset and a capability, then save it." : "Boards saved by operators will appear here."}</EmptyState>}
     </>
   );
 }
@@ -108,16 +115,15 @@ function PanelCard({ panel, assetName }: { panel: Panel; assetName: string }) {
   }, [panel.asset_id, panel.capability]);
   const latest = rows[0];
   const ordered = [...rows].filter((p) => !p.value_kind || p.value_kind === "number").reverse();
-  const max = Math.max(...ordered.map((p) => Math.abs(p.value)), 1);
+  const series = ordered.slice(-48).map((p) => p.value);
+  const name = `${assetName} · ${panel.title || panel.capability}`;
   return (
-    <div className="signal-chip" title={panel.capability}>
-      <span className="signal-name">{assetName} · {panel.title || panel.capability}</span>
-      <span className="signal-value">{latest ? show(latest) : "—"}</span>
-      {ordered.length > 0 && (
-        <div className="spark">
-          {ordered.slice(-24).map((p, i) => (
-            <i key={i} style={{ height: `${Math.max(8, (Math.abs(p.value) / max) * 28)}px` }} />
-          ))}
+    <div className="pc-panel" title={panel.capability}>
+      <span className="n">{name}</span>
+      <span className="v">{latest ? show(latest) : "—"}</span>
+      {series.length > 1 && (
+        <div className="pc-spark">
+          <Sparkline data={series} width={240} height={44} label={`${name}, ${series.length} points, latest ${series[series.length - 1]}`} />
         </div>
       )}
     </div>

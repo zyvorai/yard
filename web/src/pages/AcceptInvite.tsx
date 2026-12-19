@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useState } from "react";
+import { YardMark } from "../components/art";
 import { api, setToken } from "../lib/api";
 
 export default function AcceptInvite({ onIn }: { onIn: () => void }) {
@@ -41,7 +42,7 @@ export default function AcceptInvite({ onIn }: { onIn: () => void }) {
   return (
     <div className="auth">
       <form className="auth-card" onSubmit={submit}>
-        <img src="/logo.svg" width={40} height={40} alt="Zyvor" />
+        <YardMark size={44} />
         <p className="kicker" style={{ marginTop: 16 }}>zyvor.dev</p>
         <h1>Yard</h1>
         <p className="lede">Set a password to finish joining the workspace.</p>

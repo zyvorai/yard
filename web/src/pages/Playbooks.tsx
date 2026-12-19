@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { EmptyState } from "../components/art";
 
 type Playbook = { id: string; name: string; body: string };
 type Run = { id: string; status: string; step_index: number; error?: string };
@@ -96,7 +97,7 @@ export default function Playbooks() {
           <p className="lede">Ordered steps. A dry run does not enqueue work. Reboot and similar steps wait for a second operator.</p>
         </div>
       </div>
-      <form className="card" onSubmit={create} style={{ marginBottom: 12 }}>
+      <form className="card pl-builder" onSubmit={create} style={{ marginBottom: 12 }}>
         <label>Name
           <input value={name} onChange={(e) => setName(e.target.value)} />
         </label>
@@ -135,18 +136,35 @@ export default function Playbooks() {
         </div>
         {msg && <p className="lede">{msg}</p>}
       </form>
-      {rows.map((p) => (
-        <div className="card" key={p.id} style={{ marginBottom: 12 }}>
-          <div className="topbar">
-            <h2>{p.name}</h2>
-            <div className="row-actions">
-              <button className="btn small ghost" type="button" onClick={() => run(p.id, true)}>Dry run</button>
-              <button className="btn small accent" type="button" onClick={() => run(p.id, false)}>Run</button>
-              <button className="btn small ghost" type="button" onClick={approve}>Approve</button>
-            </div>
-          </div>
-        </div>
-      ))}
+      {rows.length > 0 ? (
+        <ul className="pl-cards" aria-label="Saved playbooks">
+          {rows.map((p) => {
+            const acts = (p.body.match(/^\s*-\s*action:\s*(.+)$/gm) || []).map((l) => l.replace(/^\s*-\s*action:\s*/, ""));
+            return (
+              <li className="card pl-rule" key={p.id}>
+                <div className="pl-rule-head"><h2>{p.name}</h2></div>
+                {acts.length > 0 && (
+                  <ol className="pl-flow pl-steps" aria-label="Steps">
+                    {acts.map((a, i) => (
+                      <li key={i}>
+                        {i > 0 && <svg className="pl-link" width="28" height="14" viewBox="0 0 28 14" aria-hidden="true"><path d="M0 7h22M16 2l6 5-6 5" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" /></svg>}
+                        <span className="pl-chip pl-chip-action"><small>{i + 1}</small><b>{a}</b></span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                <div className="row-actions">
+                  <button className="btn small ghost" type="button" onClick={() => run(p.id, true)}>Dry run</button>
+                  <button className="btn small accent" type="button" onClick={() => run(p.id, false)}>Run</button>
+                  <button className="btn small ghost" type="button" onClick={approve}>Approve</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      ) : (
+        <div className="card"><EmptyState kind="automation" title="No playbooks yet">Build one above, add ordered steps, then save it to run or dry-run it.</EmptyState></div>
+      )}
     </>
   );
 }

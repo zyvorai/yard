@@ -7,6 +7,10 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { ThemeProvider } from "./lib/theme";
 import "./styles/app.css";
+import "./styles/art.css";
+import "./styles/pages-charts.css";
+import "./styles/pages-places.css";
+import "./styles/pages-platform.css";
 
 if (import.meta.env.PROD && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {

@@ -5,6 +5,15 @@ import { useEffect, useState } from "react";
 import { api, Incident, IncidentNote, OnCall, WorkOrder } from "../lib/api";
 import { fmt, Health } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
+import { EmptyState } from "../components/art";
+
+function sevTone(sev: string) {
+  return sev === "critical" ? "bad" : sev === "warning" || sev === "degraded" ? "warn" : sev === "info" ? "info" : "stale";
+}
+
+function statusCls(st: string) {
+  return st === "resolved" || st === "closed" ? "ok" : st === "ack" ? "info" : "warn";
+}
 
 export default function Incidents() {
   const [rows, setRows] = useState<Incident[]>([]);
@@ -59,24 +68,32 @@ export default function Incidents() {
       </div>
       {oncall.length > 0 && <p className="lede">On call: {oncall.map((o) => o.display_name || o.user_id).join(", ")}</p>}
       <div className="split">
-        <div className="card table-wrap">
-          <table>
-            <thead><tr><th>Title</th><th>Severity</th><th>Status</th><th>Opened</th></tr></thead>
-            <tbody>
+        <div className="card pl-inc-list">
+          {rows.length > 0 && (
+            <ul className="pl-inc-items" aria-label="Incidents">
               {rows.map((i) => (
-                <tr key={i.id} className={sel?.id === i.id ? "selected" : ""} onClick={() => { setSel(i); setMsg(""); }} style={{ cursor: "pointer" }}>
-                  <td>{i.title}</td><td><Health value={i.severity} /></td><td>{i.status}</td><td>{fmt(i.opened_at)}</td>
-                </tr>
+                <li key={i.id}>
+                  <button type="button" className={`pl-inc pl-sev-${sevTone(i.severity)}${sel?.id === i.id ? " selected" : ""}`} aria-pressed={sel?.id === i.id} onClick={() => { setSel(i); setMsg(""); }}>
+                    <span className="pl-rail" aria-hidden="true" />
+                    <span className="pl-inc-main">
+                      <span className="pl-inc-title">{i.title}</span>
+                      <span className="pl-inc-meta">Opened {fmt(i.opened_at)}</span>
+                    </span>
+                    <span className="pl-inc-tags"><Health value={i.severity} /><span className={`pill ${statusCls(i.status)}`}>{i.status}</span></span>
+                  </button>
+                </li>
               ))}
-            </tbody>
-          </table>
-          {!rows.length && <p className="empty">No incidents. A temperature trip from the simulator will open one.</p>}
+            </ul>
+          )}
+          {!rows.length && (
+            <EmptyState kind="incidents" title="All clear">No incidents. A temperature trip from the simulator will open one.</EmptyState>
+          )}
         </div>
-        <aside className="panel">
-          {!sel && <p className="empty">Select an incident.</p>}
+        <aside className="panel pl-inspector">
+          {!sel && <div className="pl-inspector-empty"><p className="empty">Select an incident.</p></div>}
           {sel && (
             <>
-              <h1 style={{ fontSize: 22 }}>{sel.title}</h1>
+              <div className={`pl-inspector-head pl-sev-${sevTone(sel.severity)}`}><span className="pl-rail" aria-hidden="true" /><h1 style={{ fontSize: 22 }}>{sel.title}</h1></div>
               <p className="lede">{sel.summary}</p>
               <GroupedList>
                 <GroupedRow label="Severity" trailing={<Health value={sel.severity} />} />
@@ -90,7 +107,9 @@ export default function Incidents() {
               {notes.length > 0 && (
                 <div style={{ marginTop: 12 }}>
                   <h2 style={{ fontSize: 15, marginBottom: 6 }}>Timeline</h2>
-                  {notes.map((n, i) => <p key={i} className="lede">{fmt(n.at)} · {n.kind} · {n.title}</p>)}
+                  <ol className="pl-timeline">
+                    {notes.map((n, i) => <li key={i}><span className="pl-tl-kind">{n.kind}</span><span className="pl-tl-title">{n.title}</span><span className="pl-tl-at">{fmt(n.at)}</span></li>)}
+                  </ol>
                 </div>
               )}
               {sel.runbook && (

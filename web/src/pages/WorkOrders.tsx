@@ -1,10 +1,16 @@
 // Copyright 2026 Zyvor AI Labs · https://zyvor.dev
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, Asset, WorkOrder } from "../lib/api";
 import { fmt } from "../components/Shell";
+import { EmptyState } from "../components/art";
+
+const PRIORITY_TONE: Record<string, string> = { critical: "bad", high: "warn", normal: "info", low: "stale" };
+const STATUS_TONE: Record<string, string> = { done: "ok", in_progress: "info", cancelled: "stale", open: "warn" };
+const STATUS_ORDER = ["open", "assigned", "in_progress", "blocked", "done", "cancelled"];
+const pretty = (v: string) => v.replace(/_/g, " ");
 
 type Line = { id: string; kind: string; name: string; quantity: number; unit: string; unit_cost_cents: number };
 
@@ -65,6 +71,13 @@ export default function WorkOrders() {
       setErr(ex instanceof Error ? ex.message : "line failed");
     }
   }
+
+  const columns = useMemo(() => {
+    const by = new Map<string, WorkOrder[]>();
+    for (const w of rows) by.set(w.status, [...(by.get(w.status) || []), w]);
+    const rank = (k: string) => (STATUS_ORDER.includes(k) ? STATUS_ORDER.indexOf(k) : STATUS_ORDER.length - 2);
+    return [...by.entries()].sort((x, y) => rank(x[0]) - rank(y[0])).map(([status, items]) => ({ status, items }));
+  }, [rows]);
 
   const total = lines.reduce((sum, l) => sum + l.quantity * l.unit_cost_cents, 0);
 
@@ -143,29 +156,49 @@ export default function WorkOrders() {
           </div>
         </form>
       )}
-      <div className="card table-wrap">
-        <table>
-          <thead><tr><th>Title</th><th>Kind</th><th>Priority</th><th>Status</th><th>Assignee</th><th>Due</th><th>Opened</th><th></th></tr></thead>
-          <tbody>
-            {rows.map((w) => (
-              <tr key={w.id}>
-                <td>{w.title}</td><td>{w.kind}</td><td>{w.priority}</td><td>{w.status}</td><td>{w.assignee || "—"}</td>
-                <td>{w.due_at ? fmt(w.due_at) : "—"}</td><td>{fmt(w.created_at)}</td>
-                <td><button type="button" className="btn small ghost" onClick={() => select(w)}>Parts</button> {w.status !== "done" && <button className="btn small" onClick={() => done(w.id)}>Complete</button>}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!rows.length && (
-          <p className="empty">
-            No work orders yet.{" "}
-            <button type="button" className="btn small accent" onClick={() => setOpen(true)}>Create one</button>
-            {" "}or open from an <Link to="/incidents">incident</Link>.
-          </p>
-        )}
-      </div>
+      {rows.length > 0 && (
+        <div className="pp-board">
+          {columns.map((col) => (
+            <section key={col.status} className="pp-col" aria-label={`${pretty(col.status)} work orders`}>
+              <header className="pp-col-head">
+                <span className={`pill ${STATUS_TONE[col.status] || "stale"}`}>{pretty(col.status)}</span>
+                <span className="pp-col-count">{col.items.length}</span>
+              </header>
+              {col.items.map((w, idx) => (
+                <article key={w.id} className={`pp-wo${sel?.id === w.id ? " selected" : ""}`} style={{ animationDelay: `${Math.min(idx, 8) * 40}ms` }}>
+                  <h3>{w.title}</h3>
+                  <div className="pp-wo-pills">
+                    <span className={`pill ${PRIORITY_TONE[w.priority] || "stale"}`}>{w.priority}</span>
+                    <span className="pill stale">{w.kind}</span>
+                  </div>
+                  <dl className="pp-wo-meta">
+                    <div><dt>Assignee</dt><dd>{w.assignee || "—"}</dd></div>
+                    <div><dt>Due</dt><dd>{w.due_at ? fmt(w.due_at) : "—"}</dd></div>
+                    <div><dt>Opened</dt><dd>{fmt(w.created_at)}</dd></div>
+                  </dl>
+                  <div className="row-actions">
+                    <button type="button" className="btn small ghost" onClick={() => select(w)}>Parts</button>
+                    {w.status !== "done" && <button type="button" className="btn small" onClick={() => done(w.id)}>Complete</button>}
+                  </div>
+                </article>
+              ))}
+            </section>
+          ))}
+        </div>
+      )}
+      {!rows.length && (
+        <div className="card">
+          <EmptyState
+            kind="work"
+            title="No work orders yet"
+            action={<><button type="button" className="btn small accent" onClick={() => setOpen(true)}>Create one</button><Link className="btn small ghost" to="/incidents">Open incidents</Link></>}
+          >
+            Inspections, repairs and maintenance show up here, grouped by status.
+          </EmptyState>
+        </div>
+      )}
       {sel && (
-        <div className="card" style={{ marginTop: 16 }}>
+        <div className="card pp-parts" style={{ marginTop: 16 }}>
           <h2>Parts and labor · {sel.title}</h2>
           <p className="lede">Total ${(total / 100).toFixed(2)}</p>
           {lines.map((l) => (

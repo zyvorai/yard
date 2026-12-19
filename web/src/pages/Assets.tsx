@@ -7,6 +7,7 @@ import { api, Asset, downloadAuth, EventItem, getToken, Site, WorkOrder } from "
 import { fmt, Health } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
 import LocationPicker from "../components/LocationPicker";
+import { EmptyState, Ring, type Tone } from "../components/art";
 
 type Cap = { id?: string; name: string; kind?: string; unit: string; min?: number; max?: number; writable?: boolean };
 
@@ -21,6 +22,23 @@ type Detail = {
 type FileRow = { id: string; name: string; size_bytes: number };
 const KINDS = ["device", "sensor", "machine", "vehicle", "equipment"];
 const CUSTOM = "__custom__";
+const KIND_ICON: Record<string, string> = { device: "◉", sensor: "◔", machine: "⚙", vehicle: "➤", equipment: "▣" };
+const KIND_TONE: Record<string, string> = { device: "accent", sensor: "teal", machine: "indigo", vehicle: "purple", equipment: "pink" };
+const HEALTH_TONES: { key: string; label: string; tone: Tone }[] = [
+  { key: "healthy", label: "Healthy", tone: "ok" },
+  { key: "degraded", label: "Degraded", tone: "warn" },
+  { key: "critical", label: "Critical", tone: "bad" },
+  { key: "stale", label: "Stale", tone: "stale" },
+];
+
+function KindChip({ kind }: { kind: string }) {
+  return (
+    <span className={`pp-kind pp-tone-${KIND_TONE[kind] || "stale"}`}>
+      <span className="pp-kind-ico" aria-hidden="true">{KIND_ICON[kind] || "◇"}</span>
+      {kind}
+    </span>
+  );
+}
 
 export default function Assets() {
   const [rows, setRows] = useState<Asset[]>([]);
@@ -133,6 +151,13 @@ export default function Assets() {
     const focus = params.get("focus");
     if (focus) void open(focus);
   }, [params]);
+
+  const counts = useMemo(() => {
+    const c: Record<string, number> = {};
+    for (const r of rows) c[r.health] = (c[r.health] || 0) + 1;
+    return c;
+  }, [rows]);
+  const other = rows.filter((r) => !HEALTH_TONES.some((h) => h.key === r.health)).length;
 
   const kinds = useMemo(() => Array.from(new Set([...KINDS, ...rows.map((r) => r.kind)])), [rows]);
 
@@ -315,6 +340,25 @@ export default function Assets() {
         </div>
       </div>
       {ioMsg && <p className="lede" style={{ marginBottom: 12 }}>{ioMsg}</p>}
+      {rows.length > 0 && (
+        <div className="pp-summary">
+          <Ring
+            size={92}
+            thickness={10}
+            segments={HEALTH_TONES.map((h) => ({ value: counts[h.key] || 0, tone: h.tone, label: h.label }))}
+            center={<strong className="pp-ring-num">{rows.length}</strong>}
+          />
+          <div className="pp-chips" role="list" aria-label="Assets by health">
+            {HEALTH_TONES.map((h) => (
+              <span key={h.key} role="listitem" className={`pp-chip pp-chip-${h.tone}`}>
+                <i aria-hidden="true" />
+                <b>{counts[h.key] || 0}</b> {h.label}
+              </span>
+            ))}
+            {other > 0 && <span role="listitem" className="pp-chip pp-chip-stale"><i aria-hidden="true" /><b>{other}</b> Other</span>}
+          </div>
+        </div>
+      )}
       <form className="row-actions" onSubmit={findCode} style={{ marginBottom: 12 }}>
         <input className="search" placeholder="Label code or yard:asset:…" value={code} onChange={(e) => setCode(e.target.value)} />
         <button className="btn small ghost" type="submit">Find label</button>
@@ -370,32 +414,44 @@ export default function Assets() {
         </form>
       )}
       <div className="split">
-        <div className="card table-wrap">
+        <div className="card table-wrap pp-table">
           <table>
-            <thead><tr><th>Name</th><th>Kind</th><th>Health</th><th>Ref</th><th>Last seen</th></tr></thead>
+            <thead><tr><th scope="col">Name</th><th scope="col">Kind</th><th scope="col">Health</th><th scope="col">Ref</th><th scope="col">Last seen</th></tr></thead>
             <tbody>
               {rows.map((a) => (
-                <tr key={a.id} className={sel?.asset.id === a.id ? "selected" : ""} onClick={() => open(a.id)} style={{ cursor: "pointer" }}>
-                  <td>{a.name}</td><td>{a.kind}</td><td><Health value={a.health} /></td><td>{a.external_ref}</td><td>{fmt(a.last_seen_at)}</td>
+                <tr key={a.id} className={sel?.asset.id === a.id ? "selected" : ""} onClick={() => open(a.id)} onKeyDown={(e) => { if (e.key === "Enter") void open(a.id); }} tabIndex={0} style={{ cursor: "pointer" }}>
+                  <td className="pp-name">{a.name}</td><td><KindChip kind={a.kind} /></td><td><Health value={a.health} /></td><td>{a.external_ref}</td><td>{fmt(a.last_seen_at)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {!rows.length && (
-            <p className="empty">
-              No assets yet.{" "}
-              <button type="button" className="btn small accent" onClick={startCreate}>Add asset</button>
-              {" "}or finish <a href="/onboarding">Get started</a>.
-            </p>
+            <EmptyState
+              kind="assets"
+              title="No assets yet"
+              action={<><button type="button" className="btn small accent" onClick={startCreate}>Add asset</button><a className="btn small ghost" href="/onboarding">Get started</a></>}
+            >
+              Add your first device, sensor or machine, or finish setup to bring them in.
+            </EmptyState>
           )}
         </div>
-        <aside className="panel">
-          {!sel && <p className="empty">Select an asset. The list stays in place.</p>}
+        <aside className="panel pp-inspector">
+          {!sel && (
+            <EmptyState kind="assets" title="Select an asset">
+              Details, signals, files and work orders appear here. The list stays in place.
+            </EmptyState>
+          )}
           {sel && (
             <>
-              <p className="kicker">{sel.asset.kind}</p>
-              <h1 style={{ fontSize: 22 }}>{sel.asset.name}</h1>
+              <p className="kicker"><KindChip kind={sel.asset.kind} /></p>
+              <h1 className="pp-title">{sel.asset.name}</h1>
               <p className="lede">{sel.asset.manufacturer} {sel.asset.model} · {sel.asset.serial}</p>
+              <dl className="pp-facts">
+                <div><dt>Health</dt><dd><Health value={sel.asset.health} /></dd></div>
+                <div><dt>Last seen</dt><dd>{fmt(sel.asset.last_seen_at)}</dd></div>
+                <div><dt>Ref</dt><dd>{sel.asset.external_ref || "—"}</dd></div>
+                <div><dt>Stale after</dt><dd>{sel.asset.stale_after_sec}s</dd></div>
+              </dl>
               <div className="row-actions" style={{ margin: "8px 0" }}>
                 <button type="button" className="btn small ghost" onClick={startEdit}>Edit</button>
                 <button type="button" className="btn small ghost" onClick={showLabel}>Label</button>
@@ -421,7 +477,7 @@ export default function Assets() {
                   <input type="file" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void uploadFile(f); e.target.value = ""; }} />
                 </label>
               </div>
-              <div className="tabs">
+              <div className="tabs pp-tabs">
                 {["Overview", "Telemetry", "Activity", "Work", "Integrations"].map((t) => (
                   <button key={t} className={tab === t ? "active" : ""} onClick={() => setTab(t)}>{t}</button>
                 ))}

@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { api, getToken, WorkOrder } from "../lib/api";
+import { EmptyState } from "../components/art";
 import { flushQueue, queueChange, readOrders, readQueue, writeOrders, type FieldOrder } from "../lib/fieldQueue";
 
 function toField(row: WorkOrder): FieldOrder {
@@ -153,19 +154,24 @@ export default function Field() {
           <p className="lede">{online ? "Online" : "Offline"} · {pending ? `${pending} waiting to sync` : "Nothing waiting"}</p>
         </div>
       </div>
+      <div className={`pp-conn ${online ? "on" : "off"}`} role="status" aria-live="polite">
+        <span className="pp-conn-dot" aria-hidden="true" />
+        <strong>{online ? "Online" : "Offline"}</strong>
+        <span>{pending ? `${pending} update${pending === 1 ? "" : "s"} queued on this device` : online ? "Everything is synced" : "Changes will be saved on this device"}</span>
+      </div>
       {msg && <p className="lede" style={{ marginBottom: 12 }}>{msg}</p>}
-      <div className="split">
+      <div className="split pp-field">
         <div className="card">
           {visible.map((row) => (
-            <button key={row.id} type="button" className="btn ghost" style={{ display: "block", width: "100%", textAlign: "left", marginBottom: 8 }} onClick={() => open(row)}>
+            <button key={row.id} type="button" className={`btn ghost pp-field-item${sel?.id === row.id ? " selected" : ""}`} onClick={() => open(row)}>
               <strong>{row.title}</strong>
-              <span className="lede"> {row.kind} · {row.priority} · {row.status}</span>
+              <span className="pp-field-meta">{row.kind} · {row.priority} · {row.status}</span>
             </button>
           ))}
-          {!visible.length && <p className="empty">No open work orders on this device. Open Field once while online to cache them.</p>}
+          {!visible.length && <EmptyState kind="work" title="No open work orders">Open Field once while online to cache them on this device.</EmptyState>}
         </div>
-        <aside className="panel">
-          {!sel && <p className="empty">Choose a work order.</p>}
+        <aside className="panel pp-field-panel">
+          {!sel && <EmptyState kind="work" title="Choose a work order">Its checklist, manuals and notes appear here.</EmptyState>}
           {sel && (
             <form onSubmit={complete}>
               <h2>{sel.title}</h2>
@@ -185,7 +191,7 @@ export default function Field() {
               <label>Notes
                 <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={4} style={{ width: "100%", marginTop: 8 }} />
               </label>
-              <button className="btn accent" type="submit" style={{ marginTop: 12 }} disabled={sel.status === "done"}>Complete</button>
+              <button className="btn accent pp-big" type="submit" style={{ marginTop: 12 }} disabled={sel.status === "done"}>Complete</button>
             </form>
           )}
         </aside>
