@@ -295,3 +295,28 @@ td { padding-top: 11px; padding-bottom: 11px; }
 :where(.main) :where(input, select, textarea):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
 :where(.main) :where(input, textarea)::placeholder { color: var(--faint); }
 :where(.main) select { cursor: pointer; }
+
+/* ------------------------------------------------------ icons: Apple sidebar */
+.ic { display: block; flex-shrink: 0; }
+.nav { gap: 1px; }
+.nav a {
+  gap: 11px; padding: 8px 12px; border-radius: 10px; font-weight: 500; letter-spacing: -0.012em;
+  transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+.nav a svg { opacity: 1; }
+.nav a .nav-ico { color: var(--muted); transition: color 0.15s var(--ease-out), transform 0.25s var(--ease-out); }
+.nav a:hover .nav-ico { color: var(--ink); transform: scale(1.06); }
+.nav a.active { box-shadow: none; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+.nav a.active .nav-ico { color: var(--accent); }
+.nav .sec { margin: 18px 12px 6px; letter-spacing: 0.07em; font-weight: 600; }
+
+.mobile-nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px 6px; font-size: 10.5px; }
+.mobile-nav a .ic { color: currentColor; }
+.mobile-nav a.active { background: transparent; }
+
+/* grouped-list rows and kind chips: a calm tinted tile that holds the symbol */
+.settings-row .row-icon, .pp-kind-ico, .stat-card .stat-ico { font-size: 0; }
+.settings-row .row-icon { border-radius: 9px; width: 30px; height: 30px; }
+.pp-kind-ico { width: 24px; height: 24px; border-radius: 8px; }
+.stat-card .stat-ico { width: 34px; height: 34px; border-radius: 11px; }
+.global-signout .ic { margin: auto; }

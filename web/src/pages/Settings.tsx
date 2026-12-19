@@ -2,18 +2,10 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useEffect, useState } from "react";
+import { Icon } from "../components/icons";
 import { api } from "../lib/api";
 import { useTheme } from "../lib/theme";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
-
-function AppearanceIcon() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.75" />
-      <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
-    </svg>
-  );
-}
 
 export default function Settings() {
   const { theme, setTheme } = useTheme();
@@ -73,7 +65,7 @@ export default function Settings() {
       <div className="settings-stack">
         <section id="set-appearance" className="pl-anchor"><GroupedList title="Appearance">
           <GroupedRow
-            icon={<AppearanceIcon />}
+            icon={<Icon name="appearance" size={18} />}
             label="Appearance"
             description="Light or dark surfaces. The map basemap follows this setting."
             trailing={

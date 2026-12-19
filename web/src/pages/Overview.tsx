@@ -6,35 +6,8 @@ import { api, Overview as Ov } from "../lib/api";
 import { fmt } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
 import { notifyCritical, useCoalesced, useYardStream } from "../lib/stream";
+import { Icon } from "../components/icons";
 import { Bars, EmptyState, HeroNetwork, Ring, type Tone } from "../components/art";
-
-function EventIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M12 3l9 16H3l9-16ZM12 10v4M12 17.5v.01"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function ActivityIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M4 12h4l2 7 4-14 2 7h4"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 function severityTone(sev?: string): "ok" | "warn" | "bad" | "info" | "stale" {
   switch (sev) {
@@ -140,13 +113,13 @@ export default function Overview() {
       </section>
       <div className="grid stats">
         {(widgets.includes("health") || widgets.length === 0) && stat("Assets", data.assets_total, `${Object.keys(data.health_by_kind || {}).length} kinds`, "accent",
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9M12 12 4 7.5" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>)}
+          <Icon name="asset" size={18} />)}
         {widgets.includes("health") && stat("Healthy", data.assets_healthy, `${data.assets_stale} stale · ${data.assets_degraded} degraded`, "ok",
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>)}
+          <Icon name="checkCircle" size={18} />)}
         {widgets.includes("incidents") && stat("Open incidents", data.open_incidents, `${data.assets_critical} critical assets`, data.open_incidents > 0 ? "bad" : "stale",
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3l9 16H3l9-16ZM12 10v4M12 17.5v.01" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>)}
+          <Icon name="incident" size={18} />)}
         {widgets.includes("work") && stat("Work orders", data.open_work_orders, `${data.active_connectors} connectors active`, "indigo",
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M8 4h8v3H8V4Zm-2 2H5v15h14V6h-1M9 12h6M9 16h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>)}
+          <Icon name="work" size={18} />)}
       </div>
       <div className="grid insights" style={{ marginTop: 14 }}>
         <div className="card">
@@ -182,7 +155,7 @@ export default function Overview() {
               data.recent_events.map((e) => (
                 <GroupedRow
                   key={e.id}
-                  icon={<EventIcon />}
+                  icon={<Icon name="incident" size={16} />}
                   tone={severityTone(e.severity)}
                   label={e.title}
                   description={fmt(e.created_at)}
@@ -208,7 +181,7 @@ export default function Overview() {
               data.recent_activity.map((a) => (
                 <GroupedRow
                   key={a.id}
-                  icon={<ActivityIcon />}
+                  icon={<Icon name="telemetry" size={16} />}
                   tone="stale"
                   label={<>{a.action} <span className="row-description" style={{ display: "inline", fontWeight: 500 }}>· {a.actor}</span></>}
                   description={a.detail || a.object}

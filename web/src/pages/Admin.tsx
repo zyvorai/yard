@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useEffect, useState } from "react";
+import { Icon } from "../components/icons";
 import { api, AdminUser, APIKeyInfo, Connector, SeverityPolicy, clearToken } from "../lib/api";
 import { fmt, Health } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
@@ -11,20 +12,6 @@ type Me = { id: string; email: string; display_name: string; role: string; organ
 type SessionInfo = { id: string; expires_at: string; created_at: string };
 
 const emptyInvite = { email: "", display_name: "", role: "viewer" };
-
-function ConnectorIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M9 3v4M15 3v4M7 7h10a2 2 0 0 1 2 2v2a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V9a2 2 0 0 1 2-2ZM12 16v5"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
 
 const emptyPolicy = {
   name: "",
@@ -300,7 +287,7 @@ export default function Admin() {
                 <GroupedRow
                   key={u.id}
                   tone={u.active ? "info" : "stale"}
-                  icon="●"
+                  icon={<Icon name="dot" size={14} />}
                   label={u.display_name || u.email}
                   description={
                     inviteReveal[u.id]
@@ -374,7 +361,7 @@ export default function Admin() {
               <GroupedRow
                 key={p.id}
                 tone={p.severity === "critical" ? "bad" : p.severity === "warning" ? "warn" : "info"}
-                icon="●"
+                icon={<Icon name="dot" size={14} />}
                 label={p.name}
                 description={`${p.match_kind}${p.match_value ? `:${p.match_value}` : ""} · priority ${p.priority}`}
                 trailing={
@@ -397,7 +384,7 @@ export default function Admin() {
           {connectors.map((c) => (
             <GroupedRow
               key={c.id}
-              icon={<ConnectorIcon />}
+              icon={<Icon name="plug" size={17} />}
               tone={c.status === "connected" ? "info" : "stale"}
               label={c.name}
               description={
@@ -437,7 +424,7 @@ export default function Admin() {
             {apiKeys.map((k) => (
               <GroupedRow
                 key={k.id}
-                icon="🔑"
+                icon={<Icon name="key" size={17} />}
                 label={k.name}
                 description={keyReveal[k.id] || `${k.token_hint} · ${k.last_used_at ? `last used ${fmt(k.last_used_at)}` : "never used"}`}
                 trailing={<button type="button" className="btn small ghost pl-danger" onClick={() => revokeKey(k)}>Revoke</button>}
