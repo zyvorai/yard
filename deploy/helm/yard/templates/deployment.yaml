@@ -1,5 +1,9 @@
-{{- if and (gt (int .Values.replicaCount) 1) (not (or (hasPrefix "postgres://" .Values.databaseUrl) (hasPrefix "postgresql://" .Values.databaseUrl))) }}
-{{- fail "replicaCount greater than 1 requires a postgres:// database URL" }}
+{{- $pg := include "yard.isPostgres" . }}
+{{- if and (not $pg) (not .Values.existingSecret) (or (gt (int .Values.replicaCount) 1) .Values.autoscaling.enabled) }}
+{{- fail "more than one replica (or autoscaling) requires a postgres:// database URL" }}
+{{- end }}
+{{- if and .Values.persistence.enabled (eq .Values.persistence.accessMode "ReadWriteOnce") (or (gt (int .Values.replicaCount) 1) .Values.autoscaling.enabled) }}
+{{- fail "more than one replica cannot share a ReadWriteOnce volume: set persistence.enabled=false or persistence.accessMode=ReadWriteMany" }}
 {{- end }}
 apiVersion: apps/v1
 kind: Deployment
@@ -8,7 +12,14 @@ metadata:
   labels:
     {{- include "yard.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  {{- if and .Values.persistence.enabled (eq .Values.persistence.accessMode "ReadWriteOnce") }}
+  # A ReadWriteOnce volume cannot be attached to the old and new pod at once.
+  strategy:
+    type: Recreate
+  {{- end }}
   selector:
     matchLabels:
       {{- include "yard.selectorLabels" . | nindent 6 }}
@@ -16,11 +27,43 @@ spec:
     metadata:
       labels:
         {{- include "yard.selectorLabels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      {{- with .Values.podAnnotations }}
+      annotations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
     spec:
+      serviceAccountName: {{ include "yard.serviceAccountName" . }}
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: yard
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.securityContext }}
+          securityContext:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           ports:
             - containerPort: 8080
               name: http
@@ -28,13 +71,25 @@ spec:
             - name: YARD_LISTEN
               value: {{ .Values.listen | quote }}
             - name: YARD_DATABASE_URL
+              {{- if and .Values.existingSecret (not $pg) }}
               value: {{ .Values.databaseUrl | quote }}
+              {{- else if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret | quote }}, key: database-url, optional: true}
+              {{- else }}
+              value: {{ .Values.databaseUrl | quote }}
+              {{- end }}
             - name: YARD_MODE
               value: {{ .Values.mode | quote }}
             - name: YARD_PUBLIC_URL
               value: {{ .Values.publicUrl | quote }}
             - name: YARD_SECRET_KEY
+              {{- if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret | quote }}, key: secret-key, optional: true}
+              {{- else }}
               value: {{ .Values.secretKey | quote }}
+              {{- end }}
             - name: YARD_CORS_ORIGINS
               value: {{ .Values.corsOrigins | quote }}
             - name: YARD_EGRESS_ALLOWLIST
@@ -49,7 +104,15 @@ spec:
             - name: YARD_OIDC_CLIENT_ID
               value: {{ .Values.oidc.clientId | quote }}
             - name: YARD_OIDC_CLIENT_SECRET
+              {{- if .Values.existingSecret }}
+              valueFrom:
+                secretKeyRef: {name: {{ .Values.existingSecret | quote }}, key: oidc-client-secret, optional: true}
+              {{- else }}
               value: {{ .Values.oidc.clientSecret | quote }}
+              {{- end }}
+            {{- end }}
+            {{- with .Values.extraEnv }}
+            {{- toYaml . | nindent 12 }}
             {{- end }}
           readinessProbe:
             httpGet: {path: /readyz, port: http}

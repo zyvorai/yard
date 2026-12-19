@@ -13,3 +13,16 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/name: {{ include "yard.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
+
+{{- define "yard.serviceAccountName" -}}
+{{- if .Values.serviceAccount.create -}}
+{{- default (include "yard.name" .) .Values.serviceAccount.name -}}
+{{- else -}}
+{{- default "default" .Values.serviceAccount.name -}}
+{{- end -}}
+{{- end -}}
+
+{{/* True when the database URL is Postgres. */}}
+{{- define "yard.isPostgres" -}}
+{{- if or (hasPrefix "postgres://" .Values.databaseUrl) (hasPrefix "postgresql://" .Values.databaseUrl) -}}true{{- end -}}
+{{- end -}}

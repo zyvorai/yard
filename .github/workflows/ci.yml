@@ -148,3 +148,17 @@ jobs:
             --set persistence.enabled=false \
             > /tmp/yard.yaml
           kubeconform -summary -strict /tmp/yard.yaml
+      - name: Helm template (all optional features) + kubeconform
+        run: |
+          helm template yard deploy/helm/yard \
+            --set image.repository=yard --set image.tag=ci \
+            --set databaseUrl=postgres://u@h/db --set persistence.enabled=false \
+            --set replicaCount=2 --set ingress.enabled=true --set podDisruptionBudget.enabled=true \
+            --set serviceAccount.create=true --set existingSecret=yard-secrets --set oidc.enabled=true \
+            > /tmp/yard-full.yaml
+          kubeconform -summary -strict /tmp/yard-full.yaml
+      - name: Helm guard rejects unsafe scaling
+        run: |
+          if helm template yard deploy/helm/yard --set replicaCount=2 >/dev/null 2>&1; then
+            echo "expected replicaCount=2 with SQLite to be rejected"; exit 1
+          fi
