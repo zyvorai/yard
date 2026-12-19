@@ -12,19 +12,29 @@ export default function SubNav({ items, label }: { items: SubNavItem[]; label: s
   const [active, setActive] = useState(items[0]?.id ?? "");
 
   useEffect(() => {
-    const els = ids.split(",").map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
-    if (!els.length || typeof IntersectionObserver === "undefined") return;
-    const visible = new Set<string>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) (e.isIntersecting ? visible.add(e.target.id) : visible.delete(e.target.id));
-        const first = els.find((el) => visible.has(el.id));
-        if (first) setActive(first.id);
-      },
-      { rootMargin: "-90px 0px -55% 0px" },
-    );
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    const idList = ids.split(",");
+    // Current section = the last one whose top has passed the line just under the app bar; at the very
+    // bottom of the page it is the last section (a short one could never reach that line); at the very top
+    // it is the first. Sections often mount after the nav (they wait for data), so look them up each time.
+    const pick = () => {
+      const els = idList.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
+      if (!els.length) return;
+      const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      let current = els[0];
+      if (atBottom && window.scrollY > 0) current = els[els.length - 1];
+      else for (const el of els) if (el.getBoundingClientRect().top <= 140) current = el;
+      setActive(current.id);
+    };
+    pick();
+    window.addEventListener("scroll", pick, { passive: true });
+    window.addEventListener("resize", pick);
+    const mo = new MutationObserver(pick);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      window.removeEventListener("scroll", pick);
+      window.removeEventListener("resize", pick);
+      mo.disconnect();
+    };
   }, [ids]);
 
   return (
