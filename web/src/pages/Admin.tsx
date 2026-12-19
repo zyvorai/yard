@@ -3,6 +3,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import { Icon } from "../components/icons";
+import SubNav from "../components/SubNav";
 import { api, AdminUser, APIKeyInfo, Connector, SeverityPolicy, clearToken } from "../lib/api";
 import { fmt, Health } from "../components/Shell";
 import { GroupedList, GroupedRow } from "../components/GroupedList";
@@ -199,14 +200,17 @@ export default function Admin() {
       {msg && <p className="lede" style={{ marginBottom: 12 }}>{msg}</p>}
 
       <div className="pl-admin">
-      <nav className="pl-subnav" aria-label="Administration sections">
-        <a href="#adm-sessions">Sessions</a>
-        {me?.role === "admin" && <a href="#adm-users">Users</a>}
-        <a href="#adm-policies">Severity policies</a>
-        <a href="#adm-connectors">Connector credentials</a>
-        <a href="#adm-keys">API keys</a>
-        <a href="#adm-audit">Audit history</a>
-      </nav>
+      <SubNav
+        label="Administration sections"
+        items={[
+          { id: "adm-sessions", label: "Sessions", icon: "clock" },
+          ...(me?.role === "admin" ? [{ id: "adm-users", label: "Users", icon: "user" as const }] : []),
+          { id: "adm-policies", label: "Severity policies", icon: "shield" },
+          { id: "adm-connectors", label: "Connector credentials", icon: "plug" },
+          { id: "adm-keys", label: "API keys", icon: "key" },
+          { id: "adm-audit", label: "Audit history", icon: "playbook" },
+        ]}
+      />
       <div className="pl-admin-main">
       <div className="grid stats" style={{ marginBottom: 16 }}>
         <div className="card">

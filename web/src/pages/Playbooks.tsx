@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useEffect, useState } from "react";
+import { Icon } from "../components/icons";
 import { api } from "../lib/api";
 import { EmptyState } from "../components/art";
 
@@ -97,42 +98,74 @@ export default function Playbooks() {
           <p className="lede">Ordered steps. A dry run does not enqueue work. Reboot and similar steps wait for a second operator.</p>
         </div>
       </div>
-      <form className="card pl-builder" onSubmit={create} style={{ marginBottom: 12 }}>
-        <label>Name
-          <input value={name} onChange={(e) => setName(e.target.value)} />
+      <form className="card pl-builder" onSubmit={create} style={{ marginBottom: 14 }}>
+        <div className="plb-head">
+          <h2>New playbook</h2>
+          <p className="lede">Add steps in the order they should run.</p>
+        </div>
+        <label className="plb-field">
+          <span>Name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Restart pump" />
         </label>
-        {steps.map((step, i) => (
-          <div key={i} className="form-grid" style={{ marginTop: 8 }}>
-            <input aria-label={`Action ${i + 1}`} value={step.action} onChange={(e) => {
-              const next = [...steps];
-              next[i] = { ...step, action: e.target.value };
-              setSteps(next);
-            }} />
-            <input aria-label={`Payload ${i + 1}`} value={step.payload} onChange={(e) => {
-              const next = [...steps];
-              next[i] = { ...step, payload: e.target.value };
-              setSteps(next);
-            }} />
-            <div className="row-actions">
-              <button className="btn small ghost" type="button" onClick={() => setSteps(steps.filter((_, j) => j !== i))} disabled={steps.length === 1}>Remove</button>
-              <button className="btn small ghost" type="button" disabled={i === 0} onClick={() => {
-                const next = [...steps];
-                [next[i - 1], next[i]] = [next[i], next[i - 1]];
-                setSteps(next);
-              }}>Up</button>
-            </div>
-          </div>
-        ))}
-        <button className="btn small ghost" type="button" style={{ marginTop: 8 }} onClick={() => setSteps([...steps, { action: "", payload: "{}" }])}>Add step</button>
-        <pre className="lede" style={{ whiteSpace: "pre-wrap" }}>{body}</pre>
-        <div className="row-actions" style={{ marginTop: 8 }}>
-          <select value={assetId} onChange={(e) => setAssetId(e.target.value)}>
-            {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
-          </select>
-          <select value={connId} onChange={(e) => setConnId(e.target.value)}>
-            {conns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
-          <button className="btn small accent" type="submit">Save</button>
+        <ol className="plb-steps" aria-label="Steps">
+          {steps.map((step, i) => (
+            <li key={i} className="plb-step">
+              <span className="plb-num" aria-hidden="true">{i + 1}</span>
+              <input
+                className="plb-action"
+                aria-label={`Action ${i + 1}`}
+                placeholder="action, e.g. diagnostics.read"
+                value={step.action}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[i] = { ...step, action: e.target.value };
+                  setSteps(next);
+                }}
+              />
+              <input
+                className="plb-payload"
+                aria-label={`Payload ${i + 1}`}
+                placeholder="{}"
+                spellCheck={false}
+                value={step.payload}
+                onChange={(e) => {
+                  const next = [...steps];
+                  next[i] = { ...step, payload: e.target.value };
+                  setSteps(next);
+                }}
+              />
+              <span className="plb-tools">
+                <button className="plb-icon" type="button" title="Move up" aria-label={`Move step ${i + 1} up`} disabled={i === 0} onClick={() => {
+                  const next = [...steps];
+                  [next[i - 1], next[i]] = [next[i], next[i - 1]];
+                  setSteps(next);
+                }}><Icon name="arrowUp" size={15} /></button>
+                <button className="plb-icon plb-remove" type="button" title="Remove step" aria-label={`Remove step ${i + 1}`} onClick={() => setSteps(steps.filter((_, j) => j !== i))} disabled={steps.length === 1}><Icon name="close" size={15} /></button>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <button className="plb-add" type="button" onClick={() => setSteps([...steps, { action: "", payload: "{}" }])}>
+          <Icon name="plus" size={15} /> Add step
+        </button>
+        <div className="plb-preview">
+          <span>YAML preview</span>
+          <pre>{body}</pre>
+        </div>
+        <div className="plb-foot">
+          <label className="plb-field">
+            <span>Asset</span>
+            <select value={assetId} onChange={(e) => setAssetId(e.target.value)}>
+              {assets.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </label>
+          <label className="plb-field">
+            <span>Connector</span>
+            <select value={connId} onChange={(e) => setConnId(e.target.value)}>
+              {conns.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <button className="btn accent" type="submit">Save playbook</button>
         </div>
         {msg && <p className="lede">{msg}</p>}
       </form>
