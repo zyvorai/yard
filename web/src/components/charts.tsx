@@ -5,6 +5,7 @@
 // crosshair with a value tooltip. Draws only the points it is given.
 
 import { KeyboardEvent, PointerEvent, ReactNode, useId, useMemo, useRef, useState } from "react";
+import { Icon } from "./icons";
 import { toneColor, type Tone } from "./art";
 
 export type TimePoint = { t: number; v: number };
@@ -148,7 +149,7 @@ const TONE_CSS: Record<Tone, string> = { accent: "accent", ok: "ok", warn: "warn
 export function StatTile({ label, value, sub, tone = "accent", icon, children }: { label: string; value: ReactNode; sub?: ReactNode; tone?: Tone; icon?: ReactNode; children?: ReactNode }) {
   return (
     <div className="stat-card" style={{ ["--tone" as string]: `var(--${TONE_CSS[tone]})` }}>
-      <div className="stat-top"><span>{label}</span><span className="stat-ico" aria-hidden="true">{icon ?? <DotIcon />}</span></div>
+      <div className="stat-top"><span>{label}</span><span className="stat-ico" aria-hidden="true">{icon ?? <Icon name="telemetry" size={16} />}</span></div>
       <div className="stat-num">{value}</div>
       {sub && <div className="stat-sub">{sub}</div>}
       {children}
@@ -156,6 +157,3 @@ export function StatTile({ label, value, sub, tone = "accent", icon, children }:
   );
 }
 
-function DotIcon() {
-  return <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 11l3.5-4 3 2.5L14 4" /></svg>;
-}

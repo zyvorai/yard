@@ -295,3 +295,112 @@ td { padding-top: 11px; padding-bottom: 11px; }
 :where(.main) :where(input, select, textarea):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
 :where(.main) :where(input, textarea)::placeholder { color: var(--faint); }
 :where(.main) select { cursor: pointer; }
+
+/* ------------------------------------------------------ icons: Apple sidebar */
+.ic { display: block; flex-shrink: 0; }
+.nav { gap: 1px; }
+.nav a {
+  gap: 11px; padding: 8px 12px; border-radius: 10px; font-weight: 500; letter-spacing: -0.012em;
+  transition: background 0.15s var(--ease-out), color 0.15s var(--ease-out);
+}
+.nav a svg { opacity: 1; }
+.nav a .nav-ico { color: var(--muted); transition: color 0.15s var(--ease-out), transform 0.25s var(--ease-out); }
+.nav a:hover .nav-ico { color: var(--ink); transform: scale(1.06); }
+.nav a.active { box-shadow: none; font-weight: 600; background: var(--accent-soft); color: var(--accent); }
+.nav a.active .nav-ico { color: var(--accent); }
+.nav .sec { margin: 18px 12px 6px; letter-spacing: 0.07em; font-weight: 600; }
+
+.mobile-nav a { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 7px 4px 6px; font-size: 10.5px; }
+.mobile-nav a .ic { color: currentColor; }
+.mobile-nav a.active { background: transparent; }
+
+/* grouped-list rows and kind chips: a calm tinted tile that holds the symbol */
+.settings-row .row-icon, .pp-kind-ico, .stat-card .stat-ico { font-size: 0; }
+.settings-row .row-icon { border-radius: 9px; width: 30px; height: 30px; }
+.pp-kind-ico { width: 24px; height: 24px; border-radius: 8px; }
+.stat-card .stat-ico { width: 34px; height: 34px; border-radius: 11px; }
+.global-signout .ic { margin: auto; }
+
+/* ====================================================================
+   Yard shell: no sidebar. A slim top bar and a floating "rail dock".
+   Each group of pages sits on its own piece of track; the active page is
+   the lit station. Hover magnifies the icon and labels it.
+   ==================================================================== */
+.sidebar { display: none; }
+.app { display: block; }
+.main { max-width: 1360px; margin: 0 auto; width: 100%; padding: 78px 40px 132px; }
+.main.main--map { max-width: none; width: auto; margin: 0; padding: 0; height: 100vh; }
+.main--map .map-panel { top: 74px; }
+.main--map .map-detail { top: 74px; }
+
+.appbar {
+  position: fixed; inset: 0 0 auto 0; z-index: 36; height: 64px; pointer-events: none;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 74px 0 22px;
+  background: linear-gradient(var(--bg) 35%, transparent);
+}
+.appbar > * { pointer-events: auto; }
+.app:has(.main--map) .appbar { background: none; }
+.appbar-brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 18px; letter-spacing: -0.03em; }
+.appbar-search {
+  display: inline-flex; align-items: center; gap: 9px; height: 36px; padding: 0 8px 0 14px; min-width: 260px;
+  border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer;
+  background: var(--material-thick-bg); backdrop-filter: var(--material-thick-blur); -webkit-backdrop-filter: var(--material-thick-blur);
+  transition: border-color 0.2s var(--ease-out), color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.appbar-search span { flex: 1; text-align: left; }
+.appbar-search kbd { font: 600 11px/1 ui-monospace, Menlo, monospace; padding: 5px 7px; border-radius: 8px; background: var(--field-bg); color: var(--muted); border: 1px solid var(--line); }
+.appbar-search:hover, .appbar-search:focus-visible { color: var(--ink); border-color: var(--line-strong); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); outline: none; }
+
+.dock {
+  position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 38;
+  display: flex; align-items: flex-end; gap: 18px; padding: 10px 18px 8px; max-width: calc(100vw - 24px);
+  border-radius: 28px; border: 1px solid var(--line);
+  background: var(--material-thick-bg); backdrop-filter: saturate(180%) blur(28px); -webkit-backdrop-filter: saturate(180%) blur(28px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+.dock-group { position: relative; display: flex; gap: 2px; padding-bottom: 12px; }
+.dock-group::after { /* the track */
+  content: ""; position: absolute; left: 20px; right: 20px; bottom: 3px; height: 2px; border-radius: 2px;
+  background: var(--line-strong); opacity: 0.8;
+}
+.dock-item {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px;
+  color: var(--muted); text-decoration: none; -webkit-tap-highlight-color: transparent;
+}
+.dock-item .ic { transform-origin: 50% 100%; transition: transform 0.28s var(--ease-out), color 0.2s var(--ease-out); }
+.dock-item:hover, .dock-item:focus-visible { color: var(--ink); outline: none; }
+.dock-item:hover .ic, .dock-item:focus-visible .ic { transform: translateY(-5px) scale(1.34); }
+.dock-item:hover + .dock-item .ic, .dock-item:has(+ .dock-item:hover) .ic { transform: translateY(-2px) scale(1.14); }
+.dock-item:focus-visible { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 45%, transparent); }
+.dock-item::after { /* the station */
+  content: ""; position: absolute; left: 50%; bottom: -10px; width: 7px; height: 7px; margin-left: -3.5px; border-radius: 50%;
+  background: var(--bg); border: 1.5px solid var(--line-strong); box-sizing: border-box;
+  transition: transform 0.3s var(--ease-out), background 0.2s, border-color 0.2s, box-shadow 0.3s;
+}
+.dock-item.active { color: var(--accent); }
+.dock-item.active .ic { transform: translateY(-2px); }
+.dock-item.active::after { background: var(--accent); border-color: var(--accent); transform: scale(1.35); box-shadow: 0 0 0 4px var(--accent-soft), 0 0 14px var(--accent); }
+.dock-tip {
+  position: absolute; left: 50%; bottom: calc(100% + 16px); transform: translate(-50%, 6px); white-space: nowrap; pointer-events: none;
+  padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 600; letter-spacing: -0.005em;
+  background: var(--ink); color: var(--bg); opacity: 0; transition: opacity 0.16s, transform 0.22s var(--ease-out);
+}
+.dock-item:hover .dock-tip, .dock-item:focus-visible .dock-tip { opacity: 1; transform: translate(-50%, 0); }
+.dock-badge {
+  position: absolute; top: 1px; right: 0; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; box-sizing: border-box;
+  display: grid; place-items: center; font: 700 10px/1 var(--font, system-ui); font-style: normal; color: #fff;
+  background: var(--bad, #ff453a); box-shadow: 0 0 0 2px var(--bg);
+}
+.global-signout { z-index: 40; }
+
+@media (max-width: 1080px) {
+  .dock, .appbar-search { display: none; }
+  .appbar { height: 52px; padding: 0 50px 0 16px; }
+  .main { padding: 62px 16px 84px; }
+  .main.main--map { padding: 0; padding-bottom: 56px; height: 100vh; }
+  .main--map .map-panel, .main--map .map-detail { top: auto; }
+  .main--map .map-panel { top: 60px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock-item .ic, .dock-item::after, .dock-tip { transition: none; }
+}

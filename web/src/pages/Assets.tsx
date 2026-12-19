@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Icon, kindIcon } from "../components/icons";
 import { useSearchParams } from "react-router-dom";
 import { api, Asset, downloadAuth, EventItem, getToken, Site, WorkOrder } from "../lib/api";
 import { fmt, Health } from "../components/Shell";
@@ -22,7 +23,6 @@ type Detail = {
 type FileRow = { id: string; name: string; size_bytes: number };
 const KINDS = ["device", "sensor", "machine", "vehicle", "equipment"];
 const CUSTOM = "__custom__";
-const KIND_ICON: Record<string, string> = { device: "◉", sensor: "◔", machine: "⚙", vehicle: "➤", equipment: "▣" };
 const KIND_TONE: Record<string, string> = { device: "accent", sensor: "teal", machine: "indigo", vehicle: "purple", equipment: "pink" };
 const HEALTH_TONES: { key: string; label: string; tone: Tone }[] = [
   { key: "healthy", label: "Healthy", tone: "ok" },
@@ -34,7 +34,7 @@ const HEALTH_TONES: { key: string; label: string; tone: Tone }[] = [
 function KindChip({ kind }: { kind: string }) {
   return (
     <span className={`pp-kind pp-tone-${KIND_TONE[kind] || "stale"}`}>
-      <span className="pp-kind-ico" aria-hidden="true">{KIND_ICON[kind] || "◇"}</span>
+      <span className="pp-kind-ico" aria-hidden="true"><Icon name={kindIcon(kind)} size={14} /></span>
       {kind}
     </span>
   );
@@ -523,7 +523,7 @@ export default function Assets() {
                         <GroupedRow
                           key={c.name}
                           tone="info"
-                          icon={c.writable ? "✎" : "◔"}
+                          icon={<Icon name={c.writable ? "edit" : "eye"} size={16} />}
                           label={c.name}
                           description={
                             c.min != null && c.max != null
@@ -564,7 +564,7 @@ export default function Assets() {
                       <GroupedRow
                         key={e.id}
                         tone={e.severity === "critical" ? "bad" : e.severity === "warning" ? "warn" : "info"}
-                        icon="●"
+                        icon={<Icon name="dot" size={14} />}
                         label={e.title}
                         description={`${e.kind} · ${e.severity} · ${fmt(e.created_at)}`}
                       />
@@ -579,7 +579,7 @@ export default function Assets() {
                       <GroupedRow
                         key={w.id}
                         tone={w.status === "done" ? "ok" : "accent"}
-                        icon={w.status === "done" ? "✓" : "▢"}
+                        icon={<Icon name={w.status === "done" ? "checkCircle" : "square"} size={16} />}
                         label={w.title}
                         description={`${w.status} · ${w.priority} priority`}
                       />
