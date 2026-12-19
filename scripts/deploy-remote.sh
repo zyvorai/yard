@@ -262,11 +262,11 @@ _ssh "
   fi
   # The first start creates the database and tokens, which can take minutes on a
   # slow or busy disk; wait for /healthz instead of checking once.
-  for _ in $(seq 1 90); do
-    $SUDO systemctl is-active --quiet yard.service && curl -fsS "http://127.0.0.1:${YARD_PORT}/healthz" 2>/dev/null | grep -qx ok && break
+  for _ in \$(seq 1 90); do
+    $SUDO systemctl is-active --quiet yard.service && curl -fsS 'http://127.0.0.1:${YARD_PORT}/healthz' 2>/dev/null | grep -qx ok && break
     sleep 2
   done
-  if $SUDO systemctl is-active --quiet yard.service && curl -fsS "http://127.0.0.1:${YARD_PORT}/healthz" | grep -qx ok; then
+  if $SUDO systemctl is-active --quiet yard.service && curl -fsS 'http://127.0.0.1:${YARD_PORT}/healthz' | grep -qx ok; then
     echo 'yard.service: running'
   else
     echo 'yard.service: FAILED'
