@@ -32,6 +32,16 @@ is not done yet.
   (the Terraform modules turn them on) and the `scripts/backup.sh` flow described in [Deploy](./deploy).
 - **ServiceMonitor and NetworkPolicy templates.**
 
+## Before you start: the container image
+
+The chart's default image, `ghcr.io/zyvorai/yard`, is not pullable anonymously (the registry answered 403 when tested),
+and the v0.2.0 release publishes binaries, not a container image. Build the image from `deploy/docker/Dockerfile`,
+push it to your own registry, and set `image.repository` and `image.tag`. The first start can take a minute or more
+while the database is created and a workspace is seeded; the chart's `startupProbe` allows up to five minutes.
+
+If you run the pod as a non-root user with a persistent volume, set `podSecurityContext.fsGroup` (and `runAsUser`)
+so the volume is writable by that user. This was tested with a pinned user id 10001; the image's default user was not.
+
 ## 1. Create the database
 
 Pick the module for your cloud. Each one creates a private, encrypted Postgres 16 with a

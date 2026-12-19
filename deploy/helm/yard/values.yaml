@@ -33,6 +33,13 @@ persistence:
   size: 5Gi
   storageClass: ""
 
+# Gives the first start time to bring up the database and seed a workspace
+# before the liveness probe can restart it (up to periodSeconds x failureThreshold).
+# Set to null to disable.
+startupProbe:
+  periodSeconds: 5
+  failureThreshold: 60
+
 resources:
   requests: {cpu: 50m, memory: 64Mi}
   limits: {cpu: "1", memory: 512Mi}
