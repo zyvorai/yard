@@ -8,6 +8,10 @@ Wants=yard.service
 Type=simple
 WorkingDirectory=/var/lib/yard
 EnvironmentFile=-/etc/yard/yard.env
+# yard.service is Type=simple, so "After=" does not wait for its first bootstrap.
+# The token file only exists once that has finished; wait for it (up to 5 minutes).
+ExecStartPre=/bin/sh -c 'i=0; while [ ! -s /var/lib/yard/simulator.token ] && [ $i -lt 150 ]; do i=$((i+1)); sleep 2; done; [ -s /var/lib/yard/simulator.token ]'
+TimeoutStartSec=330
 ExecStart=/usr/local/bin/yard-simulator
 Restart=on-failure
 RestartSec=5
