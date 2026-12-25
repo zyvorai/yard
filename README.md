@@ -10,6 +10,8 @@
 
 </div>
 
+<p align="center"><b>One honest picture of every asset: silence is shown as stale, not green.</b></p>
+
 ![Yard Overview screen: asset health, incidents and work orders from a lab deployment](docs/ux/00-overview.png)
 
 An asset and operations platform: devices, sites, telemetry, incidents and work orders in one registry, one Go binary and one embedded console. Zyvor connectors are optional. Yard runs alone. More screens: [console screenshots](docs/overview.md#see-it-live).
@@ -39,15 +41,65 @@ Or run with Docker: `docker compose up --build`. Production refuses the demo log
 
 ## What you get
 
-| Feature | What it does |
-|---|---|
-| **Registry and map** | Devices, vehicles, machines, sensors and equipment share one model, with CSV/JSON import-export and a clustered map. [Doc](docs/features.md#registry-map-and-bulk-io) |
-| **Telemetry you can trust** | Observations carry source, unit, quality and timestamps. Missed heartbeats mark assets stale, not healthy. [Doc](docs/features.md#live-ops-and-automations) |
-| **Ingest** | HTTP, Prometheus remote write, OTLP JSON and MQTT. [Doc](docs/PHASES.md) |
-| **Incidents and runbooks** | A threshold or stale automation opens an incident, and the highest-priority severity policy attaches its runbook. [Doc](docs/features.md#incidents-severity-policies-and-runbooks) |
-| **Work orders** | Inspections, repairs, installations and maintenance, assigned and closed with a recorded resolution. [Doc](docs/features.md#what-yard-does) |
-| **Users, roles and keys** | Viewer, operator and admin roles, per-person API keys and rate-limited logins. [Doc](docs/features.md#users-roles-and-api-keys) |
-| **One binary** | SQLite by default, Postgres optional; OpenAPI with Go and TypeScript SDKs. [Doc](docs/architecture.md) |
+<table>
+<tr>
+<td width="33%" valign="top">
+
+**Registry and map**
+
+Devices, vehicles, machines, sensors and equipment share one model, with CSV/JSON import-export and a clustered map. [Doc](docs/features.md#registry-map-and-bulk-io)
+
+</td>
+<td width="33%" valign="top">
+
+**Telemetry you can trust**
+
+Observations carry source, unit, quality and timestamps. Missed heartbeats mark assets stale, not healthy. [Doc](docs/features.md#live-ops-and-automations)
+
+</td>
+<td width="33%" valign="top">
+
+**Ingest**
+
+HTTP, Prometheus remote write, OTLP JSON and MQTT. [Doc](docs/PHASES.md)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**Incidents and runbooks**
+
+A threshold or stale automation opens an incident, and the highest-priority severity policy attaches its runbook. [Doc](docs/features.md#incidents-severity-policies-and-runbooks)
+
+</td>
+<td width="33%" valign="top">
+
+**Work orders**
+
+Inspections, repairs, installations and maintenance, assigned and closed with a recorded resolution. [Doc](docs/features.md#what-yard-does)
+
+</td>
+<td width="33%" valign="top">
+
+**Users, roles and keys**
+
+Viewer, operator and admin roles, per-person API keys and rate-limited logins. [Doc](docs/features.md#users-roles-and-api-keys)
+
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+
+**One binary**
+
+SQLite by default, Postgres optional; OpenAPI with Go and TypeScript SDKs. [Doc](docs/architecture.md)
+
+</td>
+<td width="33%"></td>
+<td width="33%"></td>
+</tr>
+</table>
 
 <a id="architecture"></a><a id="repository"></a><a id="data-model"></a>
 
