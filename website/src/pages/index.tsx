@@ -135,7 +135,7 @@ function EnterpriseCTA() {
             Need production support or SLAs?
           </Heading>
           <p className={styles.enterpriseCopy}>
-            Yard is under the Zyvor Production Licence; running it requires a commercial license. Zyvor Enterprise adds
+            Yard is under the Zyvor Production Licence; running it beyond the free grants of the Free Use Addendum requires a commercial license. Zyvor Enterprise adds
             support contracts, SLAs, and additional products for teams that
             need them.
           </p>
