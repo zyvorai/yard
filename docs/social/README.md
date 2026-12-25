@@ -2,8 +2,10 @@
 
 | File | What it is |
 |---|---|
-| `yard-share-card.png` | 1200x630 light card: README hero and Open Graph image |
-| `yard-share-card-dark.png` | 1200x630 dark card: README hero when the reader's theme is dark (`<picture>`) |
+| `yard-share-card.png` | 1200x630 light card: Open Graph image |
+| `yard-share-card-dark.png` | 1200x630 dark variant of the card |
+| `yard-banner-light.png` / `-dark.png` | README banner (source `yard-banner.html`, build `build-banner.sh`) |
+| `yard-social-preview.png` | 1280x640 GitHub social preview (source `yard-social-preview.html`, build `build-social-preview.sh`) |
 | `build-share-cards.py` | Generates both PNGs from one palette |
 
 ## Rebuild
@@ -36,4 +38,4 @@ because `docs/ux/*.png` are captures from a lab deployment.
 ## GitHub Social preview
 
 The repository's Social preview cannot be set through the API or `gh`. After merging, upload
-`yard-share-card.png` by hand under Settings, Social preview.
+`yard-social-preview.png` by hand under Settings, Social preview.
