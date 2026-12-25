@@ -5,6 +5,7 @@ The README is the landing page; the detail lives here.
 | Page | What it covers |
 | --- | --- |
 | [Getting started](getting-started.md) | Prerequisites, first run, Docker Compose, remote lab deploy, backups, Device Agent gateway |
+| [Overview](overview.md) | Why Yard, recent work, console screenshots, related products |
 | [Features](features.md) | What Yard does, live ops and automations, registry and map, incidents and runbooks, users, roles and API keys |
 | [Architecture](architecture.md) | Boundaries, runtime layout, repository map, data model |
 | [Interface and tests](interface-and-tests.md) | Console interface principles and the test gates |
