@@ -1,9 +1,6 @@
 <div align="center">
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/social/yard-banner-dark.png">
-  <img src="docs/social/yard-banner-light.png" width="840" alt="Yard: every asset, every site, one registry. Stale is never healthy.">
-</picture>
+<img src="docs/assets/hero.svg" width="100%" alt="Yard: every asset, every site, one registry. Stale is never healthy.">
 
 [![CI](https://github.com/zyvorai/yard/actions/workflows/ci.yml/badge.svg)](https://github.com/zyvorai/yard/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/zyvorai/yard?label=release&color=0071e3)](https://github.com/zyvorai/yard/releases)
