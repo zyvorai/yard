@@ -36,7 +36,7 @@ jobs:
       - uses: sigstore/cosign-installer@v3.8.1
       - name: Sign checksums
         run: cosign sign-blob --yes --bundle dist/SHA256SUMS.bundle dist/SHA256SUMS
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             dist/yard-linux-amd64
