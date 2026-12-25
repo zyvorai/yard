@@ -8,8 +8,6 @@
 [![Go 1.27+](https://img.shields.io/badge/go-1.27%2B-0071e3?style=flat-square&labelColor=1d1d1f&logo=go&logoColor=white)](go.mod)
 [![React 18](https://img.shields.io/badge/react-18-0071e3?style=flat-square&labelColor=1d1d1f&logo=react&logoColor=white)](web/package.json)
 
-[![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=yard&utm_campaign=readme_hero)
-[![30-day PoC](https://img.shields.io/badge/30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=yard&utm_campaign=readme_hero)
 [![Quickstart](https://img.shields.io/badge/Quickstart_with_go_run-30d158?style=for-the-badge)](#quickstart)
 
 [**Quickstart**](#quickstart) · [**Product tour**](https://zyvorai.github.io/yard/tour) · [**Docs**](docs/index.md) · [**Architecture**](docs/architecture.md)
@@ -229,8 +227,6 @@ Report vulnerabilities per [SECURITY.md](SECURITY.md). Contributions: [CONTRIBUT
 
 ### Put every asset, incident and work order in one place
 
-[![Book a demo](https://img.shields.io/badge/Book_a_demo-0071e3?style=for-the-badge)](https://zyvor.dev/schedule?utm_source=github&utm_medium=yard&utm_campaign=readme_footer)
-[![30-day PoC](https://img.shields.io/badge/Start_a_30--day_PoC-000000?style=for-the-badge)](https://zyvor.dev/poc?utm_source=github&utm_medium=yard&utm_campaign=readme_footer)
 [![Pricing](https://img.shields.io/badge/Pricing-1d1d1f?style=for-the-badge)](https://zyvor.dev/pricing?utm_source=github&utm_medium=yard&utm_campaign=readme_footer)
 [![Contact sales](https://img.shields.io/badge/Contact_sales-2997ff?style=for-the-badge)](mailto:sales@zyvor.dev?subject=Yard)
 [![Star on GitHub](https://img.shields.io/github/stars/zyvorai/yard?style=for-the-badge&logo=github&label=Star&color=2997ff)](https://github.com/zyvorai/yard)
