@@ -1,4 +1,4 @@
-# Copyright 2026 Zyvor AI Labs · https://zyvor.dev
+# Copyright 2027 Zyvor AI Labs · https://zyvor.dev
 # SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0
 """Render the Yard share cards (light + dark) from one palette.
 
@@ -67,7 +67,7 @@ def svg(p, shot_uri):
     cap_y = win_y + win_h + 44
     label = ("Yard — open asset and operations platform: devices, sites, telemetry, incidents "
              "and work orders. Runs standalone.")
-    return f'''<!-- Copyright 2026 Zyvor AI Labs · https://zyvor.dev -->
+    return f'''<!-- Copyright 2027 Zyvor AI Labs · https://zyvor.dev -->
 <!-- SPDX-License-Identifier: LicenseRef-Zyvor-Production-2.0 -->
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="{label}">
   <defs>
